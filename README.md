@@ -128,6 +128,7 @@ It is important to separate automated pipeline guarantees from actual in-game ru
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — RDAR/CR2W pipeline, `locdatamap.json` findings, portable config resolution, and 3-tier round-trip verification design.
 - [docs/WORKFLOW.md](docs/WORKFLOW.md) — Approval-first 6-stage engineering and localization workflow.
 - [docs/LOCALIZATION_STYLE_GUIDE.md](docs/LOCALIZATION_STYLE_GUIDE.md) — Indonesian localization register, tone, terminology, and formatting conventions.
+- [docs/Rencana versi/VERSION_ROADMAP.md](docs/Rencana%20versi/VERSION_ROADMAP.md) — Public version-by-version release roadmap (`v0.7` to `v1.0.0` Base Game and `v2.0.0` Phantom Liberty).
 - [CHANGELOG.md](CHANGELOG.md) — Release history, coverage scope, known limitations, and official SHA-256 checksums.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Contribution rules, asset prohibitions, formatting rules, and required checks.
 - [SKILL.md](.agents/skills/cyberpunk-localization-workflow/SKILL.md) — Project workflow specification used for controlled execution.

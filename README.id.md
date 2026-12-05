@@ -110,6 +110,7 @@ Seluruh skrip didefinisikan di [package.json](package.json) dan hanya beroperasi
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Arsitektur pipeline RDAR/CR2W, temuan `locdatamap.json`, resolusi konfigurasi portabel, dan desain verifikasi *round-trip* 3-tier.
 - [docs/WORKFLOW.md](docs/WORKFLOW.md) — Alur kerja 6 tahap berbasis persetujuan (*approval-first*).
 - [docs/LOCALIZATION_STYLE_GUIDE.md](docs/LOCALIZATION_STYLE_GUIDE.md) — Pedoman register bahasa, nada, terminologi, dan aturan format lokalisasi Bahasa Indonesia.
+- [docs/Rencana versi/VERSION_ROADMAP.md](docs/Rencana%20versi/VERSION_ROADMAP.md) — Roadmap rilis per versi (`v0.7` hingga `v1.0.0` Base Game dan `v2.0.0` Phantom Liberty).
 - [CHANGELOG.md](CHANGELOG.md) — Riwayat rilis, cakupan terjemahan, batasan yang diketahui, dan checksum SHA-256 resmi.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Aturan kontribusi, larangan aset game, aturan format, dan pemeriksaan wajib.
 - [SKILL.md](.agents/skills/cyberpunk-localization-workflow/SKILL.md) — Spesifikasi *workflow* proyek untuk eksekusi terkontrol.
