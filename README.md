@@ -24,6 +24,10 @@ A non-destructive, verification-first localization tooling pipeline for **Cyberp
 - **Release Status:** **v0.7.1-beta (Pre-release)** is available on the [GitHub Releases](https://github.com/muhammad-zidane/Cyberpunk-ID-Localization/releases) page (covering UI & Main Quest Base).
 - **Requirements:** A legitimate copy of *Cyberpunk 2077* v2.5 (plus *Phantom Liberty* if installing `CyberpunkID_EP1.archive`).
 - **Install:** Copy `CyberpunkID_Base.archive` and `CyberpunkID_EP1.archive` into `<GAME_ROOT>/archive/pc/mod/` (do **not** install the legacy `CyberpunkID_PoC.archive`). Original game archives are never modified.
+- **Verify Download Integrity (Recommended):** Before copying the `.archive` files, compare their SHA-256 hashes against `SHA256SUMS.txt` attached to the GitHub Release:
+  ```powershell
+  Get-FileHash CyberpunkID_Base.archive, CyberpunkID_EP1.archive -Algorithm SHA256
+  ```
 - **Uninstall:** Delete `CyberpunkID_Base.archive` and `CyberpunkID_EP1.archive` from `<GAME_ROOT>/archive/pc/mod/`.
 
 ---

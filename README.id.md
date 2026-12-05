@@ -30,6 +30,10 @@ Pipeline lokalisasi non-destruktif yang mengutamakan verifikasi untuk **Cyberpun
      <GAME_ROOT>\archive\pc\mod\
      ```
      *(Buat folder `mod` secara manual jika belum ada. Jangan pernah memasang `CyberpunkID_PoC.archive` lama. File asli game tidak pernah diubah.)*
+- **Verifikasi Integritas File (Disarankan):** Sebelum menyalin file `.archive`, cocokkan hash SHA-256 file yang diunduh dengan `SHA256SUMS.txt` di halaman rilis:
+  ```powershell
+  Get-FileHash CyberpunkID_Base.archive, CyberpunkID_EP1.archive -Algorithm SHA256
+  ```
 - **Cara Uninstall:** Hapus `CyberpunkID_Base.archive` dan `CyberpunkID_EP1.archive` dari `<GAME_ROOT>\archive\pc\mod\`.
 
 ---

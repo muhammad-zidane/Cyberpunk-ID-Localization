@@ -1,0 +1,49 @@
+name: Release Checksums
+
+on:
+  release:
+    types:
+      - published
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to generate SHA256SUMS.txt for"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  generate-checksums:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Determine release tag
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          TAG="${EVENT_TAG:-$INPUT_TAG}"
+          if [ -z "$TAG" ]; then
+            echo "No release tag found."
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Download release .archive assets and upload SHA256SUMS.txt
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          mkdir -p release-assets
+          gh release download "$TAG" --repo "${{ github.repository }}" -p "*.archive" -D release-assets
+          shopt -s nullglob
+          archives=(release-assets/*.archive)
+          if [ ${#archives[@]} -eq 0 ]; then
+            echo "No .archive assets found for release $TAG; skipping."
+            exit 0
+          fi
+          (cd release-assets && sha256sum *.archive > ../SHA256SUMS.txt)
+          cat SHA256SUMS.txt
+          gh release upload "$TAG" SHA256SUMS.txt --repo "${{ github.repository }}" --clobber
