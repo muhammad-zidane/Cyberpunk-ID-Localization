@@ -1,6 +1,6 @@
 {
   "name": "cyberpunk-id-localization",
-  "version": "0.1.0",
+  "version": "0.7.1-beta.0",
   "private": true,
   "type": "module",
   "description": "Non-destructive Indonesian localization pipeline for Cyberpunk 2077 (v2.5 + Phantom Liberty)",

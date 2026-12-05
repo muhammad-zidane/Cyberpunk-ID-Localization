@@ -19,7 +19,7 @@ A non-destructive, verification-first localization tooling pipeline for **Cyberp
 
 ## Mod Installation (For Players)
 
-- **Release Status:** Public `.archive` mod downloads will be published on GitHub Releases once Build v7.1 in-game runtime verification is finalized.
+- **Release Status:** **v0.7.1-beta (Pre-release)** is available on the [GitHub Releases](https://github.com/muhammad-zidane/Cyberpunk-ID-Localization/releases) page (covering UI & Main Quest Base).
 - **Requirements:** A legitimate copy of *Cyberpunk 2077* v2.5 (plus *Phantom Liberty* if installing `CyberpunkID_EP1.archive`).
 - **Install:** Copy `CyberpunkID_Base.archive` and `CyberpunkID_EP1.archive` into `<GAME_ROOT>/archive/pc/mod/` (do **not** install the legacy `CyberpunkID_PoC.archive`). Original game archives are never modified.
 - **Uninstall:** Delete `CyberpunkID_Base.archive` and `CyberpunkID_EP1.archive` from `<GAME_ROOT>/archive/pc/mod/`.
@@ -113,7 +113,7 @@ It is important to separate automated pipeline guarantees from actual in-game ru
 
 ### In-Game Runtime Verification
 - **Verified in Gameplay (Cyberpunk 2077 v2.5 PoC):** The earlier PoC targeting `onscreens.json` successfully translated the **five tested main-menu labels** (`Continue`, `New game`, `Load Game`, `Settings`, `Quit Game`) inside the game.
-- **Not Yet Verified in Gameplay (Build v7.1):** `dist/CyberpunkID_Base.archive` and `dist/CyberpunkID_EP1.archive` from Build v7.1 have passed automated round-trip verification, but **in-game runtime testing** (re-checking Character Creation, UI, Tutorial, Objective HUD, Journal, `q000` prologues, and Main Quest Base) has **not yet been performed** and is required before public mod release.
+- **Verified in Gameplay (Cyberpunk 2077 v2.5 — Build v7.1 / `v0.7.1-beta`):** Manual in-game runtime testing on Build v7.1 (`v0.7.1-beta`) has been performed by the author (UI, Character Creation, and Main Quest Base). Untranslated categories (Side Quests, Open World, and Phantom Liberty dialogue) fall back cleanly to English without crashing.
 
 ---
 
@@ -122,6 +122,7 @@ It is important to separate automated pipeline guarantees from actual in-game ru
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — RDAR/CR2W pipeline, `locdatamap.json` findings, portable config resolution, and 3-tier round-trip verification design.
 - [docs/WORKFLOW.md](docs/WORKFLOW.md) — Approval-first 6-stage engineering and localization workflow.
 - [docs/LOCALIZATION_STYLE_GUIDE.md](docs/LOCALIZATION_STYLE_GUIDE.md) — Indonesian localization register, tone, terminology, and formatting conventions.
+- [CHANGELOG.md](CHANGELOG.md) — Release history, coverage scope, known limitations, and official SHA-256 checksums.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Contribution rules, asset prohibitions, formatting rules, and required checks.
 - [SKILL.md](.agents/skills/cyberpunk-localization-workflow/SKILL.md) — Project workflow specification used for controlled execution.
 
