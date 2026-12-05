@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="monitor-token" content="__MONITOR_TOKEN__" />
+    <title>Batch API Monitor — Cyberpunk ID Localization</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('batch-monitor-theme');
+          var theme =
+            saved === 'dark' || saved === 'light'
+              ? saved
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+          document.documentElement.dataset.theme = theme;
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="/assets/monitor.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="topbar-title-group">
+          <h1>Batch API Monitor</h1>
+          <span class="subtitle" id="last-scan">Scanning…</span>
+        </div>
+        <div class="topbar-actions">
+          <label class="control-inline" for="auto-poll-select">
+            <span>Auto-poll</span>
+            <select id="auto-poll-select" class="select-input">
+              <option value="0" selected>Off</option>
+              <option value="15000">15s</option>
+              <option value="30000">30s</option>
+              <option value="60000">60s</option>
+            </select>
+          </label>
+          <button type="button" id="btn-theme-toggle" class="btn btn-secondary" aria-pressed="false">Dark mode</button>
+          <button type="button" id="btn-refresh" class="btn btn-secondary">Refresh</button>
+          <button type="button" id="btn-poll-active" class="btn btn-primary">Poll Active</button>
+        </div>
+      </header>
+
+      <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+      <section class="summary-grid" aria-label="Batch status summary">
+        <div class="summary-card">
+          <div class="summary-label">Active (Submitted / In Progress)</div>
+          <div class="summary-value mono" id="stat-active">0</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Completed (Ready to Ingest)</div>
+          <div class="summary-value mono" id="stat-completed">0</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Ingested</div>
+          <div class="summary-value mono" id="stat-ingested">0</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Failed / Expired</div>
+          <div class="summary-value mono" id="stat-failed">0</div>
+        </div>
+      </section>
+
+      <section class="toolbar" aria-label="Filters">
+        <div class="segmented" role="group" aria-label="Scope filter">
+          <button type="button" class="seg-btn active" data-scope="all">All</button>
+          <button type="button" class="seg-btn" data-scope="production">Production</button>
+          <button type="button" class="seg-btn" data-scope="smoke_test">Smoke-test</button>
+        </div>
+
+        <div class="toolbar-right">
+          <select id="status-filter" class="select-input" aria-label="Status filter">
+            <option value="all">All statuses</option>
+            <option value="in_progress">in_progress</option>
+            <option value="submitted">submitted</option>
+            <option value="completed">completed</option>
+            <option value="ingested">ingested</option>
+            <option value="partially_ingested">partially_ingested</option>
+            <option value="prepared">prepared</option>
+            <option value="failed">failed</option>
+            <option value="expired">expired</option>
+            <option value="invalid">invalid</option>
+          </select>
+          <input
+            id="search-input"
+            type="search"
+            class="text-input"
+            placeholder="Search batch ID, provider, model…"
+            aria-label="Search batches"
+          />
+        </div>
+      </section>
+
+      <main class="table-panel">
+        <div class="table-wrap">
+          <table class="batch-table">
+            <thead>
+              <tr>
+                <th>Batch</th>
+                <th>Scope</th>
+                <th>Provider / Model</th>
+                <th>Status</th>
+                <th>Packages</th>
+                <th>Updated</th>
+                <th>Key</th>
+                <th class="col-actions">Action</th>
+              </tr>
+            </thead>
+            <tbody id="batch-tbody">
+              <tr>
+                <td colspan="8" class="empty-cell">Loading batch manifests…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+
+    <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+    <aside id="detail-drawer" class="detail-drawer hidden" aria-label="Batch details">
+      <div class="drawer-header">
+        <div>
+          <h2 id="drawer-title" class="mono">Batch Detail</h2>
+          <p id="drawer-subtitle" class="subtitle"></p>
+        </div>
+        <button type="button" id="btn-close-drawer" class="btn btn-secondary btn-sm">Close</button>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
+    </aside>
+
+    <script type="module" src="/assets/monitor.js"></script>
+  </body>
+</html>

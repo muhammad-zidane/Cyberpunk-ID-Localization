@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cyberpunk-id-localization.local/schemas/work-package.schema.json",
+  "title": "TranslationWorkPackage",
+  "description": "Deterministic batch work package with two-level fingerprints and evidence-based limits.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "packageId",
+    "packageFingerprint",
+    "groupingAlgorithmVersion",
+    "category",
+    "kind",
+    "groupingKey",
+    "sourceBaselineSha256",
+    "batchLimitsApplied",
+    "items",
+    "overlapContextLines",
+    "tokenEstimate"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "4b.1.0" },
+    "packageId": { "type": "string", "minLength": 1 },
+    "packageFingerprint": { "type": "string", "pattern": "^[A-F0-9]{64}$" },
+    "groupingAlgorithmVersion": { "type": "string", "minLength": 1 },
+    "category": { "type": "string", "minLength": 1 },
+    "kind": { "type": "string", "enum": ["onscreen", "subtitle"] },
+    "groupingKey": { "type": "string", "minLength": 1 },
+    "sourceBaselineSha256": { "type": "string", "pattern": "^[A-F0-9]{64}$" },
+    "batchLimitsApplied": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxEntries", "maxChars", "overlapLines"],
+      "properties": {
+        "maxEntries": { "type": "integer", "minimum": 1 },
+        "maxChars": { "type": "integer", "minimum": 1 },
+        "overlapLines": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entryKey", "field", "entryFingerprint", "sourceText", "expectedOldSha256", "contextConfidence"],
+        "properties": {
+          "entryKey": { "type": "string", "minLength": 1 },
+          "field": { "type": "string", "enum": ["femaleVariant", "maleVariant"] },
+          "entryFingerprint": { "type": "string", "pattern": "^[A-F0-9]{64}$" },
+          "sourceText": { "type": "string", "minLength": 1 },
+          "expectedOldSha256": { "type": "string", "pattern": "^[A-F0-9]{64}$" },
+          "contextConfidence": { "type": "string", "minLength": 1 },
+          "pairedVariantText": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "overlapContextLines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entryKey", "speakerActorName", "sourceText"],
+        "properties": {
+          "entryKey": { "type": "string", "minLength": 1 },
+          "speakerActorName": { "type": ["string", "null"] },
+          "sourceText": { "type": "string" }
+        }
+      }
+    },
+    "tokenEstimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["estimatedInputTokens", "estimatedOutputTokens", "sourceChars"],
+      "properties": {
+        "estimatedInputTokens": { "type": "integer", "minimum": 0 },
+        "estimatedOutputTokens": { "type": "integer", "minimum": 0 },
+        "sourceChars": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

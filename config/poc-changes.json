@@ -1,0 +1,100 @@
+{
+  "description": "Approved Milestone 1 PoC text changes (9 fields across 8 entries in 3 sample files).",
+  "changes": [
+    {
+      "id": "1",
+      "sampleId": "base_onscreens",
+      "relativePath": "base\\localization\\en-us\\onscreens\\onscreens.json",
+      "index": 37116,
+      "primaryKey": "51767",
+      "secondaryKey": "UI-ScriptExports-Continue0",
+      "field": "femaleVariant",
+      "expectedOld": "Continue",
+      "newValue": "Lanjutkan"
+    },
+    {
+      "id": "2",
+      "sampleId": "base_onscreens",
+      "relativePath": "base\\localization\\en-us\\onscreens\\onscreens.json",
+      "index": 11022,
+      "primaryKey": "15356",
+      "secondaryKey": "UI-ScriptExports-NewGame0",
+      "field": "femaleVariant",
+      "expectedOld": "New game",
+      "newValue": "Permainan Baru"
+    },
+    {
+      "id": "3",
+      "sampleId": "base_onscreens",
+      "relativePath": "base\\localization\\en-us\\onscreens\\onscreens.json",
+      "index": 11023,
+      "primaryKey": "15357",
+      "secondaryKey": "UI-ScriptExports-LoadGame0",
+      "field": "femaleVariant",
+      "expectedOld": "Load Game",
+      "newValue": "Muat Permainan"
+    },
+    {
+      "id": "4",
+      "sampleId": "base_onscreens",
+      "relativePath": "base\\localization\\en-us\\onscreens\\onscreens.json",
+      "index": 17407,
+      "primaryKey": "23264",
+      "secondaryKey": "UI-Labels-Settings",
+      "field": "femaleVariant",
+      "expectedOld": "Settings",
+      "newValue": "Pengaturan"
+    },
+    {
+      "id": "5",
+      "sampleId": "base_onscreens",
+      "relativePath": "base\\localization\\en-us\\onscreens\\onscreens.json",
+      "index": 17596,
+      "primaryKey": "23473",
+      "secondaryKey": "UI-Labels-CloseGame",
+      "field": "femaleVariant",
+      "expectedOld": "Quit Game",
+      "newValue": "Keluar Permainan"
+    },
+    {
+      "id": "6",
+      "sampleId": "base_subtitle",
+      "relativePath": "base\\localization\\en-us\\subtitles\\quest\\q203\\q203_01_wakeup.json",
+      "index": 4,
+      "stringId": "1490641495070994432",
+      "field": "femaleVariant",
+      "expectedOld": "Here's to you, you ol' bastard. Wherever you are.",
+      "newValue": "Bersulang untukmu, bajingan tua. Di mana pun kamu berada."
+    },
+    {
+      "id": "7",
+      "sampleId": "base_subtitle",
+      "relativePath": "base\\localization\\en-us\\subtitles\\quest\\q203\\q203_01_wakeup.json",
+      "index": 5,
+      "stringId": "1857786890562564100",
+      "field": "femaleVariant",
+      "expectedOld": "[Stand]",
+      "newValue": "[Berdiri]"
+    },
+    {
+      "id": "8a",
+      "sampleId": "ep1_subtitle",
+      "relativePath": "ep1\\localization\\en-us\\subtitles\\quest\\q301\\q301_00_holocall_hook.json",
+      "index": 0,
+      "stringId": "3008267548610936832",
+      "field": "femaleVariant",
+      "expectedOld": "What the--?!",
+      "newValue": "Apa-apaan--?!"
+    },
+    {
+      "id": "8b",
+      "sampleId": "ep1_subtitle",
+      "relativePath": "ep1\\localization\\en-us\\subtitles\\quest\\q301\\q301_00_holocall_hook.json",
+      "index": 0,
+      "stringId": "3008267548610936832",
+      "field": "maleVariant",
+      "expectedOld": "What the-- augh!",
+      "newValue": "Apa-apaan-- argh!"
+    }
+  ]
+}

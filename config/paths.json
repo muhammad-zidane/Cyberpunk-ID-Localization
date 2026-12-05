@@ -1,0 +1,47 @@
+{
+  "gameRoot": null,
+  "sourceArchives": {
+    "base": "archive/pc/content/lang_en_text.archive",
+    "ep1": "archive/pc/ep1/lang_en_text.archive"
+  },
+  "modDir": "archive/pc/mod",
+  "wolvenkitCli": "tools/wolvenkit-cli/WolvenKit.CLI.exe",
+  "pocChanges": "config/poc-changes.json",
+  "distDir": "dist",
+  "pocArchiveName": "CyberpunkID_PoC.archive",
+  "workDirs": {
+    "rawSample": "work/sample/raw",
+    "origJson": "work/sample/orig-json",
+    "editedJson": "work/sample/edited-json",
+    "pocStaging": "work/poc/staging/CyberpunkID_PoC",
+    "controlStaging": "work/roundtrip/staging/control",
+    "roundtripControlRaw": "work/roundtrip/control-raw",
+    "roundtripControlJson": "work/roundtrip/control-json",
+    "roundtripEditedRaw": "work/roundtrip/edited-raw",
+    "roundtripEditedJson": "work/roundtrip/edited-json",
+    "reports": "work/reports",
+    "inventoryRaw": "work/inventory/raw",
+    "inventoryJson": "work/inventory/json",
+    "inventoryReports": "work/reports/inventory"
+  },
+  "sampleFiles": [
+    {
+      "id": "base_onscreens",
+      "archive": "base",
+      "relativePath": "base\\localization\\en-us\\onscreens\\onscreens.json",
+      "kind": "onscreen"
+    },
+    {
+      "id": "base_subtitle",
+      "archive": "base",
+      "relativePath": "base\\localization\\en-us\\subtitles\\quest\\q203\\q203_01_wakeup.json",
+      "kind": "subtitle"
+    },
+    {
+      "id": "ep1_subtitle",
+      "archive": "ep1",
+      "relativePath": "ep1\\localization\\en-us\\subtitles\\quest\\q301\\q301_00_holocall_hook.json",
+      "kind": "subtitle"
+    }
+  ]
+}

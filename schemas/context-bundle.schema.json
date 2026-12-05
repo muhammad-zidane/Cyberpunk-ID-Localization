@@ -1,0 +1,333 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cyberpunk-id-localization.local/schemas/context-bundle.schema.json",
+  "title": "ContextBundle",
+  "description": "Deterministic context enrichment bundle for one active Cyberpunk 2077 localization entry.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "sourceBaselineSha256",
+    "entryKey",
+    "archive",
+    "depotPath",
+    "kind",
+    "category",
+    "entryId",
+    "contextConfidence",
+    "contextSourceKind",
+    "resolutionStatus",
+    "resolutionReason",
+    "evidence",
+    "sceneContext",
+    "voiceoverContext",
+    "lengthContext",
+    "journalContext",
+    "conflicts"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "4a.1.0" },
+    "sourceBaselineSha256": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["textArchives", "contextArchives"],
+      "properties": {
+        "textArchives": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "string", "pattern": "^[A-F0-9]{64}$" }
+        },
+        "contextArchives": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "string", "pattern": "^[A-F0-9]{64}$" }
+        }
+      }
+    },
+    "entryKey": { "type": "string", "minLength": 1 },
+    "archive": { "type": "string", "enum": ["base", "ep1"] },
+    "depotPath": { "type": "string", "minLength": 1 },
+    "kind": { "type": "string", "enum": ["onscreen", "subtitle"] },
+    "category": { "type": "string", "minLength": 1 },
+    "entryId": { "type": "string", "minLength": 1 },
+    "secondaryKey": { "type": ["string", "null"] },
+    "contextConfidence": {
+      "type": "string",
+      "enum": [
+        "direct_verified_scene",
+        "direct_verified_journal",
+        "secondary_key_only",
+        "inferred_vo_only",
+        "ambiguous",
+        "insufficient_context"
+      ]
+    },
+    "contextSourceKind": {
+      "type": "string",
+      "enum": [
+        "scene_resource",
+        "cooked_journal_resource",
+        "onscreen_secondary_key",
+        "voiceover_map_inferred",
+        "conflicting_sources",
+        "none"
+      ]
+    },
+    "resolutionStatus": {
+      "type": "string",
+      "enum": [
+        "resolved_direct",
+        "resolved_version_priority",
+        "resolved_shared_consistent",
+        "resolved_journal_direct",
+        "resolved_secondary_key",
+        "inferred_vo_fallback",
+        "ambiguous",
+        "insufficient_context"
+      ]
+    },
+    "resolutionReason": { "type": "string", "minLength": 1 },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/EvidenceRecord" }
+    },
+    "sceneContext": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/SceneContext" }]
+    },
+    "voiceoverContext": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/VoiceoverContext" }]
+    },
+    "lengthContext": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/LengthContext" }]
+    },
+    "journalContext": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/JournalContext" }]
+    },
+    "conflicts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ConflictRecord" }
+    }
+  },
+  "$defs": {
+    "EvidenceRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceKind", "relationType", "archiveKey", "resourcePath", "matchedKey", "detail"],
+      "properties": {
+        "sourceKind": {
+          "type": "string",
+          "enum": ["scene", "voiceovermap", "voiceover_length_map", "cooked_journal", "onscreen_secondary_key"]
+        },
+        "relationType": { "type": "string", "minLength": 1 },
+        "archiveKey": { "type": "string", "minLength": 1 },
+        "resourcePath": { "type": "string", "minLength": 1 },
+        "matchedKey": { "type": "string", "minLength": 1 },
+        "detail": { "type": "string", "minLength": 1 }
+      }
+    },
+    "ConflictRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["conflictType", "detail", "candidates"],
+      "properties": {
+        "conflictType": { "type": "string", "minLength": 1 },
+        "detail": { "type": "string", "minLength": 1 },
+        "candidates": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "SceneCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "archiveKey",
+        "scenePath",
+        "sceneFamily",
+        "familyNormalized",
+        "versionTier",
+        "versionRank",
+        "selected"
+      ],
+      "properties": {
+        "archiveKey": { "type": "string", "minLength": 1 },
+        "scenePath": { "type": "string", "minLength": 1 },
+        "sceneFamily": { "type": ["string", "null"] },
+        "familyNormalized": { "type": "boolean" },
+        "versionTier": { "type": "string", "enum": ["canonical", "versioned_patch", "versioned_gold", "versioned_unknown"] },
+        "versionRank": { "type": "integer", "minimum": 0 },
+        "selected": { "type": "boolean" },
+        "speakerRawId": { "type": ["integer", "null"] },
+        "speakerActorName": { "type": ["string", "null"] },
+        "isPlayerSpeaker": { "type": "boolean" },
+        "addresseeRawId": { "type": ["integer", "null"] },
+        "addresseeActorName": { "type": ["string", "null"] },
+        "isPlayerAddressee": { "type": "boolean" },
+        "rawPlayerGenderMask": { "type": ["integer", "null"] },
+        "playerGenderTarget": { "type": "string", "enum": ["male_v", "female_v", "both", "none", "unknown"] },
+        "isChoiceOption": { "type": "boolean" }
+      }
+    },
+    "SceneContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selectedScenePath",
+        "selectedSceneFamily",
+        "multiSceneShared",
+        "isChoiceOption",
+        "speakerRawId",
+        "speakerActorName",
+        "isPlayerSpeaker",
+        "addresseeRawId",
+        "addresseeActorName",
+        "isPlayerAddressee",
+        "playerActorRawIds",
+        "rawPlayerGenderMask",
+        "playerGenderTarget",
+        "voParams",
+        "surroundingLocstringIds",
+        "candidateScenes"
+      ],
+      "properties": {
+        "selectedScenePath": { "type": ["string", "null"] },
+        "selectedSceneFamily": { "type": ["string", "null"] },
+        "multiSceneShared": { "type": "boolean" },
+        "isChoiceOption": { "type": "boolean" },
+        "speakerRawId": { "type": ["integer", "null"] },
+        "speakerActorName": { "type": ["string", "null"] },
+        "isPlayerSpeaker": { "type": "boolean" },
+        "addresseeRawId": { "type": ["integer", "null"] },
+        "addresseeActorName": { "type": ["string", "null"] },
+        "isPlayerAddressee": { "type": "boolean" },
+        "playerActorRawIds": {
+          "type": "array",
+          "items": { "type": "integer" }
+        },
+        "rawPlayerGenderMask": { "type": ["integer", "null"] },
+        "playerGenderTarget": { "type": "string", "enum": ["male_v", "female_v", "both", "none", "unknown"] },
+        "voParams": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["isHolocallSpeaker", "voContext", "voExpression"],
+              "properties": {
+                "isHolocallSpeaker": { "type": ["integer", "boolean", "null"] },
+                "voContext": { "type": ["string", "null"] },
+                "voExpression": { "type": ["string", "null"] }
+              }
+            }
+          ]
+        },
+        "surroundingLocstringIds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prev", "next"],
+          "properties": {
+            "prev": { "type": "array", "items": { "type": "string" } },
+            "next": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "candidateScenes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/SceneCandidate" }
+        }
+      }
+    },
+    "VoiceoverContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stringId",
+        "channels",
+        "hasGenderedVo",
+        "genderedVoConflict",
+        "inferredSpeakerHint",
+        "chunkRecords"
+      ],
+      "properties": {
+        "stringId": { "type": "string", "minLength": 1 },
+        "channels": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "hasGenderedVo": { "type": ["boolean", "null"] },
+        "genderedVoConflict": { "type": "boolean" },
+        "inferredSpeakerHint": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "status", "source"],
+              "properties": {
+                "value": { "type": "string", "minLength": 1 },
+                "status": { "const": "inferred_unverified" },
+                "source": { "const": "wem_filename_pattern" }
+              }
+            }
+          ]
+        },
+        "chunkRecords": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["archiveKey", "channel", "femaleResPath", "maleResPath", "hasGenderedVo"],
+            "properties": {
+              "archiveKey": { "type": "string", "minLength": 1 },
+              "channel": { "type": "string", "minLength": 1 },
+              "femaleResPath": { "type": "string" },
+              "maleResPath": { "type": "string" },
+              "hasGenderedVo": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "LengthContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stringId", "femaleLength", "maleLength", "sourcePath", "lengthConflict"],
+      "properties": {
+        "stringId": { "type": "string", "minLength": 1 },
+        "femaleLength": { "type": ["number", "null"], "minimum": -1 },
+        "maleLength": { "type": ["number", "null"], "minimum": -1 },
+        "sourcePath": { "type": "string", "minLength": 1 },
+        "lengthConflict": { "type": "boolean" }
+      }
+    },
+    "JournalContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primaryKey", "references"],
+      "properties": {
+        "primaryKey": { "type": "string", "minLength": 1 },
+        "references": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["archiveKey", "journalPath", "journalCategory", "entryType", "entryId", "fieldName"],
+            "properties": {
+              "archiveKey": { "type": "string", "minLength": 1 },
+              "journalPath": { "type": "string", "minLength": 1 },
+              "journalCategory": { "type": "string", "minLength": 1 },
+              "entryType": { "type": "string", "minLength": 1 },
+              "entryId": { "type": "string" },
+              "fieldName": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

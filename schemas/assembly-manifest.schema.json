@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cyberpunk-id-localization.local/schemas/assembly-manifest.schema.json",
+  "title": "TranslationAssemblyManifest",
+  "description": "Audit-ready manifest for Milestone 4C Translation Assembler dry-runs and archive builds.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "buildId",
+    "mode",
+    "policy",
+    "archiveMode",
+    "status",
+    "startedAt",
+    "completedAt",
+    "sourceBaselineSha256",
+    "glossaryVersion",
+    "assemblyInputSha256",
+    "resolvedEditsSha256",
+    "counts",
+    "dntAudit",
+    "archiveOutputs",
+    "roundTripVerification",
+    "fileBreakdown"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "4c.1.0" },
+    "buildId": { "type": "string", "minLength": 1 },
+    "mode": { "type": "string", "enum": ["dry_run", "build"] },
+    "policy": { "type": "string", "enum": ["qa_and_human", "human_approved_only"] },
+    "archiveMode": { "type": "string", "enum": ["split", "combined"] },
+    "status": { "type": "string", "enum": ["planned", "completed", "failed"] },
+    "startedAt": { "type": "string", "minLength": 1 },
+    "completedAt": { "type": ["string", "null"] },
+    "sourceBaselineSha256": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["textBaselineSha256", "textArchives", "contextArchives"],
+      "properties": {
+        "textBaselineSha256": { "type": "string", "pattern": "^[A-F0-9]{64}$" },
+        "textArchives": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "string", "pattern": "^[A-F0-9]{64}$" }
+        },
+        "contextArchives": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "string", "pattern": "^[A-F0-9]{64}$" }
+        }
+      }
+    },
+    "glossaryVersion": { "type": "string", "minLength": 1 },
+    "assemblyInputSha256": { "type": "string", "pattern": "^[A-F0-9]{64}$" },
+    "resolvedEditsSha256": { "type": "string", "pattern": "^[A-F0-9]{64}$" },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uniqueEntries",
+        "fieldSlots",
+        "dntDecisions",
+        "resolvedBySource",
+        "excludedByReason",
+        "conflictCount",
+        "warningCount",
+        "changedFilesCount"
+      ],
+      "properties": {
+        "uniqueEntries": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["totalActive", "withEdits", "dntEvaluated", "dntBlocked", "unchangedOrExcluded"],
+          "properties": {
+            "totalActive": { "type": "integer", "minimum": 0 },
+            "withEdits": { "type": "integer", "minimum": 0 },
+            "dntEvaluated": { "type": "integer", "minimum": 0 },
+            "dntBlocked": { "type": "integer", "minimum": 0 },
+            "unchangedOrExcluded": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "fieldSlots": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["totalNonEmpty", "resolvedEdits", "dntNoOp", "humanKeepEnglish", "unchangedOrExcluded"],
+          "properties": {
+            "totalNonEmpty": { "type": "integer", "minimum": 0 },
+            "resolvedEdits": { "type": "integer", "minimum": 0 },
+            "dntNoOp": { "type": "integer", "minimum": 0 },
+            "humanKeepEnglish": { "type": "integer", "minimum": 0 },
+            "unchangedOrExcluded": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "dntDecisions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "evaluatedEntries",
+            "evaluatedSlots",
+            "blockedEntries",
+            "blockedSlots",
+            "explicitExceptionsUsedEntries",
+            "explicitExceptionsUsedSlots",
+            "suppressedHumanOverrides",
+            "suppressedPatches",
+            "suppressedTm"
+          ],
+          "properties": {
+            "evaluatedEntries": { "type": "integer", "minimum": 0 },
+            "evaluatedSlots": { "type": "integer", "minimum": 0 },
+            "blockedEntries": { "type": "integer", "minimum": 0 },
+            "blockedSlots": { "type": "integer", "minimum": 0 },
+            "explicitExceptionsUsedEntries": { "type": "integer", "minimum": 0 },
+            "explicitExceptionsUsedSlots": { "type": "integer", "minimum": 0 },
+            "suppressedHumanOverrides": { "type": "integer", "minimum": 0 },
+            "suppressedPatches": { "type": "integer", "minimum": 0 },
+            "suppressedTm": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "resolvedBySource": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["human_override", "patch_human_approved", "patch_qa_passed", "tm_fallback"],
+          "properties": {
+            "human_override": { "type": "integer", "minimum": 0 },
+            "patch_human_approved": { "type": "integer", "minimum": 0 },
+            "patch_qa_passed": { "type": "integer", "minimum": 0 },
+            "tm_fallback": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "excludedByReason": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "conflictCount": { "type": "integer", "minimum": 0 },
+        "warningCount": { "type": "integer", "minimum": 0 },
+        "changedFilesCount": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "dntAudit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evaluated",
+        "policyMode",
+        "evaluatedEntryKeysDigestSha256",
+        "summaryNote",
+        "blockedCandidates",
+        "explicitExceptionsUsed"
+      ],
+      "properties": {
+        "evaluated": { "const": true },
+        "policyMode": { "const": "hard_guard_before_candidates" },
+        "evaluatedEntryKeysDigestSha256": { "type": "string", "pattern": "^[A-F0-9]{64}$" },
+        "summaryNote": { "type": "string", "minLength": 1 },
+        "blockedCandidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "entryKey",
+              "field",
+              "secondaryKey",
+              "reason",
+              "suppressedHumanOverrideIds",
+              "suppressedPatchIds",
+              "suppressedTmIds"
+            ],
+            "properties": {
+              "entryKey": { "type": "string", "minLength": 1 },
+              "field": { "type": "string", "enum": ["femaleVariant", "maleVariant"] },
+              "secondaryKey": { "type": ["string", "null"] },
+              "reason": { "type": "string", "minLength": 1 },
+              "suppressedHumanOverrideIds": { "type": "array", "items": { "type": "string" } },
+              "suppressedPatchIds": { "type": "array", "items": { "type": "string" } },
+              "suppressedTmIds": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "explicitExceptionsUsed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["entryKey", "field", "secondaryKey", "approvedBy", "reason"],
+            "properties": {
+              "entryKey": { "type": "string", "minLength": 1 },
+              "field": { "type": "string", "enum": ["femaleVariant", "maleVariant"] },
+              "secondaryKey": { "type": ["string", "null"] },
+              "approvedBy": { "type": "string", "minLength": 1 },
+              "reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "archiveOutputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["archiveTarget", "archiveFileName", "fileCount", "editCount", "plannedPath", "sha256", "sizeBytes"],
+        "properties": {
+          "archiveTarget": { "type": "string", "enum": ["base", "ep1", "combined"] },
+          "archiveFileName": { "type": "string", "minLength": 1 },
+          "fileCount": { "type": "integer", "minimum": 0 },
+          "editCount": { "type": "integer", "minimum": 0 },
+          "plannedPath": { "type": "string", "minLength": 1 },
+          "sha256": { "type": ["string", "null"] },
+          "sizeBytes": { "type": ["integer", "null"], "minimum": 0 }
+        }
+      }
+    },
+    "roundTripVerification": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "passed",
+            "mode",
+            "totalFilesVerified",
+            "controlPayloadDiffs",
+            "unexpectedControlVsEditedDiffs",
+            "unexpectedPayloadDiffs",
+            "matchedEdits",
+            "controlBuildMs",
+            "roundTripVerifyMs"
+          ],
+          "properties": {
+            "passed": { "type": "boolean" },
+            "mode": { "type": "string", "enum": ["full_archive", "per_file_direct", "sampled_per_file", "skipped"] },
+            "totalFilesVerified": { "type": "integer", "minimum": 0 },
+            "controlPayloadDiffs": { "type": "integer", "minimum": 0 },
+            "unexpectedControlVsEditedDiffs": { "type": "integer", "minimum": 0 },
+            "unexpectedPayloadDiffs": { "type": "integer", "minimum": 0 },
+            "matchedEdits": { "type": "integer", "minimum": 0 },
+            "controlBuildMs": { "type": "integer", "minimum": 0 },
+            "roundTripVerifyMs": { "type": "integer", "minimum": 0 }
+          }
+        }
+      ]
+    },
+    "fileBreakdown": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["archive", "archiveTarget", "depotPath", "rootType", "isNumericHash", "editCount"],
+        "properties": {
+          "archive": { "type": "string", "enum": ["base", "ep1"] },
+          "archiveTarget": { "type": "string", "enum": ["base", "ep1", "combined"] },
+          "depotPath": { "type": "string", "minLength": 1 },
+          "rootType": { "type": "string", "minLength": 1 },
+          "isNumericHash": { "type": "boolean" },
+          "editCount": { "type": "integer", "minimum": 1 }
+        }
+      }
+    }
+  }
+}

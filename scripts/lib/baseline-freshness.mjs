@@ -1,0 +1,299 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+
+function normalizeFsPath(p) {
+  return path.normalize(String(p ?? '')).toLowerCase();
+}
+
+export function hashFileSha256(filePath) {
+  return new Promise((resolve, reject) => {
+    const hash = crypto.createHash('sha256');
+    const stream = fs.createReadStream(filePath);
+    stream.on('error', reject);
+    stream.on('data', (chunk) => hash.update(chunk));
+    stream.on('end', () => resolve(hash.digest('hex').toUpperCase()));
+  });
+}
+
+export function getRequiredArchiveKeys(cfg) {
+  const keys = new Set();
+  for (const sample of cfg?.sampleFiles ?? []) {
+    if (sample?.archive) keys.add(sample.archive);
+  }
+  if (keys.size === 0) {
+    for (const key of Object.keys(cfg?.sourceArchives ?? {})) {
+      keys.add(key);
+    }
+  }
+  return [...keys];
+}
+
+export async function collectSourceSnapshot(cfg) {
+  const archives = {};
+  for (const [key, archivePath] of Object.entries(cfg.sourceArchives ?? {})) {
+    if (!fs.existsSync(archivePath)) {
+      throw new Error(`Source archive missing (${key}): ${archivePath}`);
+    }
+    const stat = fs.statSync(archivePath);
+    const sha256 = await hashFileSha256(archivePath);
+    archives[key] = {
+      path: archivePath,
+      sizeBytes: stat.size,
+      mtimeIso: stat.mtime.toISOString(),
+      sha256,
+    };
+  }
+  return {
+    capturedAt: new Date().toISOString(),
+    modDir: cfg.modDir,
+    modDirExists: cfg.modDir ? fs.existsSync(cfg.modDir) : false,
+    archives,
+  };
+}
+
+function summarizeStatus(issues) {
+  if (issues.some((i) => i.status === 'stale')) return 'stale';
+  if (issues.some((i) => i.status === 'missing')) return 'missing';
+  if (issues.some((i) => i.status === 'unverifiable')) return 'unverifiable';
+  return 'fresh';
+}
+
+function readJsonChecked(filePath) {
+  try {
+    return { ok: true, data: JSON.parse(fs.readFileSync(filePath, 'utf8')) };
+  } catch (err) {
+    return { ok: false, error: err };
+  }
+}
+
+/**
+ * Bootstrap-safe check used before sample extraction: verifies source-hashes.json
+ * exists and matches live source archives without requiring sample-extraction.json.
+ */
+export async function checkSourceBaselineOnly({ cfg, reportsDir, checkLiveSources = true }) {
+  const issues = [];
+  const requiredKeys = getRequiredArchiveKeys(cfg);
+  const sourceHashesPath = path.join(reportsDir, 'source-hashes.json');
+
+  let baseline = null;
+  if (!fs.existsSync(sourceHashesPath)) {
+    issues.push({
+      status: 'missing',
+      code: 'BASELINE_MISSING',
+      message: `Baseline report missing at ${sourceHashesPath}. Run hash:capture first.`,
+    });
+  } else {
+    const parsed = readJsonChecked(sourceHashesPath);
+    if (!parsed.ok || !parsed.data?.baseline?.archives) {
+      issues.push({
+        status: 'stale',
+        code: 'BASELINE_INVALID',
+        message: `Baseline report at ${sourceHashesPath} is invalid or corrupted.`,
+      });
+    } else {
+      baseline = parsed.data.baseline;
+      for (const key of requiredKeys) {
+        if (!baseline.archives[key]?.sha256) {
+          issues.push({
+            status: 'missing',
+            code: 'BASELINE_ARCHIVE_MISSING',
+            message: `Baseline is missing archive entry "${key}". Run hash:capture.`,
+          });
+        }
+      }
+    }
+  }
+
+  const liveArchives = {};
+  if (checkLiveSources) {
+    if (!cfg?.gameRoot) {
+      issues.push({
+        status: 'unverifiable',
+        code: 'GAME_ROOT_UNCONFIGURED',
+        message:
+          'Cannot verify live source archives because gameRoot is not configured (set CYBERPUNK_GAME_DIR or config/paths.local.json).',
+      });
+    } else {
+      for (const key of requiredKeys) {
+        const archivePath = cfg.sourceArchives?.[key];
+        if (!archivePath) {
+          issues.push({
+            status: 'unverifiable',
+            code: 'SOURCE_ARCHIVE_UNCONFIGURED',
+            message: `Source archive path for "${key}" is not configured.`,
+          });
+          continue;
+        }
+        try {
+          const stat = fs.statSync(archivePath);
+          if (!stat.isFile()) {
+            issues.push({
+              status: 'unverifiable',
+              code: 'LIVE_ARCHIVE_INACCESSIBLE',
+              message: `Live source archive "${key}" is not a regular file: ${archivePath}`,
+            });
+            continue;
+          }
+          const sha256 = await hashFileSha256(archivePath);
+          liveArchives[key] = { path: archivePath, sizeBytes: stat.size, sha256 };
+
+          const baseInfo = baseline?.archives?.[key];
+          if (baseInfo) {
+            if (normalizeFsPath(baseInfo.path) !== normalizeFsPath(archivePath)) {
+              issues.push({
+                status: 'stale',
+                code: 'LIVE_SOURCE_PATH_CHANGED',
+                message: `Source path changed for "${key}": baseline=${baseInfo.path}, current=${archivePath}`,
+              });
+            } else if (baseInfo.sha256 !== sha256 || baseInfo.sizeBytes !== stat.size) {
+              issues.push({
+                status: 'stale',
+                code: 'LIVE_SOURCE_CHANGED',
+                message: `Live source archive "${key}" changed since baseline capture (${baseInfo.sha256} -> ${sha256}).`,
+              });
+            }
+          }
+        } catch (err) {
+          issues.push({
+            status: 'unverifiable',
+            code: 'LIVE_ARCHIVE_INACCESSIBLE',
+            message: `Cannot access live source archive "${key}" at ${archivePath}: ${err.code ?? err.message}`,
+          });
+        }
+      }
+    }
+  }
+
+  const status = summarizeStatus(issues);
+  return {
+    passed: status === 'fresh',
+    status,
+    checkedAt: new Date().toISOString(),
+    issues,
+    baseline,
+    liveArchives,
+  };
+}
+
+/**
+ * Full pipeline freshness check across source-hashes.json, live source archives,
+ * sample-extraction.json, and extracted orig-json files.
+ */
+export async function checkBaselineFreshness({
+  cfg,
+  reportsDir,
+  origJsonDir,
+  checkLiveSources = true,
+}) {
+  const baseCheck = await checkSourceBaselineOnly({ cfg, reportsDir, checkLiveSources });
+  const issues = [...baseCheck.issues];
+  const requiredKeys = getRequiredArchiveKeys(cfg);
+  const extractionPath = path.join(reportsDir, 'sample-extraction.json');
+
+  let extraction = null;
+  if (!fs.existsSync(extractionPath)) {
+    issues.push({
+      status: 'missing',
+      code: 'EXTRACTION_REPORT_MISSING',
+      message: `Sample extraction report missing at ${extractionPath}. Run extract:sample first.`,
+    });
+  } else {
+    const parsed = readJsonChecked(extractionPath);
+    if (!parsed.ok || !parsed.data || !Array.isArray(parsed.data.files)) {
+      issues.push({
+        status: 'stale',
+        code: 'EXTRACTION_REPORT_INVALID',
+        message: `Sample extraction report at ${extractionPath} is invalid or corrupted.`,
+      });
+    } else {
+      extraction = parsed.data;
+    }
+  }
+
+  if (extraction) {
+    if (!extraction.sourceArchives || typeof extraction.baselineCapturedAt !== 'string') {
+      issues.push({
+        status: 'stale',
+        code: 'LEGACY_EXTRACTION_REPORT',
+        message:
+          'Sample extraction report predates baseline freshness tracking (missing sourceArchives/baselineCapturedAt). Re-run extract:sample.',
+      });
+    } else {
+      if (baseCheck.baseline?.capturedAt) {
+        const baseTime = Date.parse(baseCheck.baseline.capturedAt);
+        const extTime = Date.parse(extraction.extractedAt);
+        if (Number.isFinite(baseTime) && Number.isFinite(extTime) && extTime < baseTime) {
+          issues.push({
+            status: 'stale',
+            code: 'EXTRACTION_OLDER_THAN_BASELINE',
+            message: `Sample extraction (${extraction.extractedAt}) predates current baseline (${baseCheck.baseline.capturedAt}). Re-run extract:sample.`,
+          });
+        }
+      }
+
+      for (const key of requiredKeys) {
+        const extArch = extraction.sourceArchives[key];
+        const baseArch = baseCheck.baseline?.archives?.[key];
+        if (!extArch?.sha256) {
+          issues.push({
+            status: 'stale',
+            code: 'EXTRACTION_MISSING_ARCHIVE_HASH',
+            message: `Sample extraction report is missing SHA-256 for archive "${key}".`,
+          });
+        } else if (
+          baseArch &&
+          (extArch.sha256 !== baseArch.sha256 || extArch.sizeBytes !== baseArch.sizeBytes)
+        ) {
+          issues.push({
+            status: 'stale',
+            code: 'EXTRACTION_BASELINE_MISMATCH',
+            message: `Extracted samples for "${key}" came from a different archive snapshot than current baseline. Re-run extract:sample.`,
+          });
+        }
+      }
+    }
+
+    const fileMap = new Map(extraction.files.map((f) => [f.id, f]));
+    for (const sample of cfg.sampleFiles ?? []) {
+      const origPath = path.join(origJsonDir, sample.relativePath + '.json');
+      if (!fs.existsSync(origPath)) {
+        issues.push({
+          status: 'missing',
+          code: 'ORIG_JSON_MISSING',
+          message: `Extracted orig-json missing for "${sample.id}": ${origPath}`,
+        });
+        continue;
+      }
+
+      const rf = fileMap.get(sample.id);
+      if (!rf || typeof rf.origJsonSha256 !== 'string') {
+        issues.push({
+          status: 'stale',
+          code: 'EXTRACTION_MISSING_FILE_HASH',
+          message: `Sample extraction report lacks origJsonSha256 for "${sample.id}". Re-run extract:sample.`,
+        });
+        continue;
+      }
+
+      const currentOrigSha = await hashFileSha256(origPath);
+      if (currentOrigSha !== rf.origJsonSha256) {
+        issues.push({
+          status: 'stale',
+          code: 'ORIG_JSON_MODIFIED',
+          message: `Extracted orig-json for "${sample.id}" was modified after extraction (expected ${rf.origJsonSha256}, got ${currentOrigSha}).`,
+        });
+      }
+    }
+  }
+
+  const status = summarizeStatus(issues);
+  return {
+    passed: status === 'fresh',
+    status,
+    checkedAt: new Date().toISOString(),
+    baselineCapturedAt: baseCheck.baseline?.capturedAt ?? null,
+    extractedAt: extraction?.extractedAt ?? null,
+    issues,
+  };
+}

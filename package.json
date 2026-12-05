@@ -1,0 +1,33 @@
+{
+  "name": "cyberpunk-id-localization",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Non-destructive Indonesian localization pipeline for Cyberpunk 2077 (v2.5 + Phantom Liberty)",
+  "scripts": {
+    "hash:capture": "node scripts/hash-sources.mjs --capture",
+    "hash:verify": "node scripts/hash-sources.mjs --verify",
+    "check:freshness": "node scripts/hash-sources.mjs --check-freshness",
+    "extract:sample": "node scripts/extract-sample.mjs",
+    "validate:poc": "node scripts/validate.mjs",
+    "pack:poc": "node scripts/pack-poc.mjs",
+    "verify:roundtrip": "node scripts/verify-roundtrip.mjs",
+    "inventory:extract": "node scripts/extract-inventory.mjs",
+    "inventory:build": "node scripts/build-inventory.mjs",
+    "inventory:run": "node scripts/extract-inventory.mjs && node scripts/build-inventory.mjs",
+    "context:hash:capture": "node scripts/hash-context-sources.mjs --capture",
+    "context:hash:verify": "node scripts/hash-context-sources.mjs --verify",
+    "context:build": "node scripts/build-context-index.mjs",
+    "translate:plan": "node scripts/run-translation-pipeline.mjs --dry-run",
+    "translate:mock": "node scripts/run-translation-pipeline.mjs --provider=mock",
+    "batch:cli": "node scripts/batch-cli.mjs",
+    "batch:monitor": "node scripts/batch-monitor.mjs",
+    "benchmark:cli": "node scripts/benchmark-cli.mjs",
+    "smoke:nanogpt": "node scripts/smoke-test-nanogpt.mjs",
+    "review:queue": "node scripts/review-cli.mjs",
+    "assemble:plan": "node scripts/assemble-localization.mjs --dry-run",
+    "assemble:build": "node scripts/assemble-localization.mjs --build",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cyberpunk-id-localization.local/schemas/checkpoint-record.schema.json",
+  "title": "CheckpointRecord",
+  "description": "Append-only JSONL checkpoint state for resumable orchestrator execution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "runId",
+    "packageId",
+    "packageFingerprint",
+    "state",
+    "attempt",
+    "timestamp"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "4b.1.0" },
+    "runId": { "type": "string", "minLength": 1 },
+    "packageId": { "type": "string", "minLength": 1 },
+    "packageFingerprint": { "type": "string", "pattern": "^[A-F0-9]{64}$" },
+    "state": {
+      "type": "string",
+      "enum": ["pending", "in_progress", "completed", "failed_retryable", "failed_terminal"]
+    },
+    "attempt": { "type": "integer", "minimum": 0 },
+    "errorClass": { "type": ["string", "null"] },
+    "outputRecordCount": { "type": ["integer", "null"], "minimum": 0 },
+    "contentSha256": { "type": ["string", "null"] },
+    "timestamp": { "type": "string", "minLength": 1 },
+    "recordSha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" }
+  }
+}

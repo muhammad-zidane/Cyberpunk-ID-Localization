@@ -1,0 +1,317 @@
+{
+  "schemaVersion": "4b.1.0",
+  "playerProfile": {
+    "lifepath": "nomad",
+    "currentMainQuest": "q004",
+    "notes": "User plays Cyberpunk 2077 with Nomad prologue, has completed q003 (The Pickup) in current save, and is at q004 (The Information - meeting Evelyn). Prioritize ui_core -> q005 -> q101..q204; defer q000-q003 for later."
+  },
+  "playablePresets": {
+    "q004_evelyn": {
+      "shardFilter": "base__quest_main.jsonl",
+      "waveFilter": "wave2_main_quest",
+      "pathIncludes": [
+        "\\q004\\"
+      ]
+    },
+    "from_evelyn": {
+      "shardFilter": "base__quest_main.jsonl",
+      "waveFilter": "wave2_main_quest",
+      "pathExcludes": [
+        "\\q000\\",
+        "\\q001\\",
+        "\\q003\\"
+      ]
+    },
+    "nomad_prologue": {
+      "shardFilter": "base__quest_main.jsonl",
+      "waveFilter": "wave2_main_quest",
+      "pathIncludes": [
+        "\\q000_nomad_",
+        "\\q000_vr_tutorial.json",
+        "\\q000_08_half_year_montage.json"
+      ]
+    },
+    "nomad_act1": {
+      "shardFilter": "base__quest_main.jsonl",
+      "waveFilter": "wave2_main_quest",
+      "pathIncludes": [
+        "\\q000_nomad_",
+        "\\q000_vr_tutorial.json",
+        "\\q000_08_half_year_montage.json",
+        "\\q001\\",
+        "\\q003\\",
+        "\\q004\\",
+        "\\q005\\"
+      ]
+    },
+    "nomad_main_quest": {
+      "shardFilter": "base__quest_main.jsonl",
+      "waveFilter": "wave2_main_quest",
+      "pathExcludes": [
+        "\\q000_corpo_",
+        "\\q000_kid_"
+      ]
+    },
+    "ui_core": {
+      "shardFilter": "base__onscreen_active.jsonl",
+      "waveFilter": "wave1_ui_systems",
+      "secondaryKeyPrefixes": [
+        "UI-"
+      ]
+    }
+  },
+  "versions": {
+    "promptVersion": "4b.prompt.1.0",
+    "qaPolicyVersion": "4b.qa.1.0",
+    "groupingAlgorithmVersion": "4b.group.1.0",
+    "schemaVersion": "4b.1.0"
+  },
+  "glossaryPath": "config/glossary/seed-glossary.json",
+  "workDirs": {
+    "translationRoot": "work/translation",
+    "tmDir": "work/translation/tm",
+    "checkpointsDir": "work/translation/checkpoints",
+    "patchesDir": "work/translation/patches",
+    "reviewsDir": "work/translation/reviews",
+    "auditDir": "work/translation/audit",
+    "quarantineDir": "work/translation/quarantine",
+    "reportsDir": "work/reports/translation"
+  },
+  "batchLimits": {
+    "dialogue_conversational": { "maxEntries": 25, "maxChars": 3000, "overlapLines": 3 },
+    "dialogue_voiceset": { "maxEntries": 35, "maxChars": 2500, "overlapLines": 0 },
+    "onscreen_journal_lore": { "maxEntries": 15, "maxChars": 3500, "overlapLines": 0 },
+    "onscreen_items_equipment": { "maxEntries": 20, "maxChars": 2500, "overlapLines": 0 },
+    "onscreen_ui_systems": { "maxEntries": 35, "maxChars": 2800, "overlapLines": 0, "isolateEntryOverChars": 2000 },
+    "onscreen_credits": { "maxEntries": 50, "maxChars": 3000, "overlapLines": 0 },
+    "low_context_or_ambiguous": { "maxEntries": 15, "maxChars": 2500, "overlapLines": 0 }
+  },
+  "p3SamplingRates": {
+    "default": 0.01,
+    "overrides": {}
+  },
+  "qaThresholds": {
+    "calibrated": false,
+    "maxCpsSoftWarning": 22,
+    "maxLengthRatioSoftWarning": 1.6,
+    "minLengthRatioSoftWarning": 0.35
+  },
+  "retryPolicy": {
+    "maxAdapterRetries": 3,
+    "maxQaRetries": 2,
+    "baseBackoffMs": 200,
+    "maxBackoffMs": 5000
+  },
+  "assembly": {
+    "workDirs": {
+      "assemblyRoot": "work/assembly",
+      "runsDir": "work/assembly/runs",
+      "auditDir": "work/assembly/audit",
+      "quarantineDir": "work/assembly/quarantine",
+      "reportsDir": "work/reports/assembly"
+    },
+    "defaultPolicy": "qa_and_human",
+    "defaultArchiveMode": "split",
+    "archiveNames": {
+      "base": "CyberpunkID_Base.archive",
+      "ep1": "CyberpunkID_EP1.archive",
+      "combined": "CyberpunkID_Localization.archive"
+    },
+    "deserializeChunkSize": 200,
+    "defaultVerifyMode": "per_file_direct",
+    "verifyRoundTripByDefault": true,
+    "dntExplicitExceptions": []
+  },
+  "providers": {
+    "defaultProvider": "mock",
+    "allowPaidFallback": false,
+    "quotaLedgerPath": "work/translation/quota/usage-ledger.jsonl",
+    "verifiedAgainstOfficialDocs": true,
+    "verifiedAt": "2026-11-26",
+    "registry": {
+      "qwen": {
+        "priority": 1,
+        "enabled": true,
+        "autoFallback": false,
+        "protocol": "openai_compatible",
+        "baseUrl": null,
+        "baseUrlEnvVar": "QWEN_BASE_URL",
+        "baseUrlPattern": "^https://ap-southeast-1\\.maas\\.qwencloudapi\\.com/compatible-mode/v1/?$",
+        "apiKeyEnvVar": "DASHSCOPE_API_KEY",
+        "defaultModel": "qwen3.7-plus",
+        "allowedModels": [
+          "qwen3.7-plus",
+          "qwen4-max",
+          "kimi-k3.1-pro",
+          "deepseek-v4.1-flash",
+          "kimi-k2.7-code",
+          "qwen-plus-character",
+          "qwen-flash-character",
+          "qwen3-vl-plus",
+          "qwen3.5-omni-plus",
+          "qwen3.8-omni-flash",
+          "qwen-plus",
+          "qwen-flash",
+          "qwen3.8-max",
+          "qwen3.8-max-0902",
+          "qwen3.7-max",
+          "deepseek-v4-pro",
+          "deepseek-v4-pro-0813",
+          "kimi-k3",
+          "qwen3.8-flash",
+          "qwen3.8-27b",
+          "qwen3.7-flash",
+          "deepseek-v4.1-flash-1017"
+        ],
+        "modelOverrides": {
+          "kimi-k3.1-pro": { "supportsTemperature": false },
+          "kimi-k3": { "supportsTemperature": false }
+        },
+        "maxOutputTokens": 4096,
+        "timeoutMs": 120000,
+        "extraRequestBody": {
+          "enable_thinking": false
+        },
+        "freeTierQuota": {
+          "maxTotalTokens": 900000,
+          "maxRequests": 500,
+          "rpm": 30,
+          "tpm": 60000,
+          "maxConcurrency": 1
+        },
+        "notes": "QwenCloud Model Studio (Singapore / International). Requires QWEN_BASE_URL=https://ap-southeast-1.maas.qwencloudapi.com/compatible-mode/v1 (no silent legacy/Alibaba fallback), enable_thinking=false for json_object mode, and 'Free Quota Only' enabled in console (403 AllocationQuota.FreeTierOnly on exhaustion)."
+      },
+      "deepseek": {
+        "priority": 2,
+        "enabled": false,
+        "autoFallback": false,
+        "requiresExplicitApproval": true,
+        "billingModel": "prepaid_pay_as_you_go",
+        "protocol": "openai_compatible",
+        "baseUrl": "https://api.deepseek.com",
+        "apiKeyEnvVar": "DEEPSEEK_API_KEY",
+        "defaultModel": "deepseek-chat",
+        "allowedModels": ["deepseek-chat"],
+        "maxOutputTokens": 4096,
+        "freeTierQuota": {
+          "maxTotalTokens": null,
+          "maxRequests": null,
+          "rpm": 20,
+          "tpm": 40000,
+          "maxConcurrency": 1
+        }
+      },
+      "gemini": {
+        "priority": 3,
+        "enabled": false,
+        "autoFallback": false,
+        "requiresExplicitApproval": true,
+        "protocol": "gemini",
+        "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+        "apiKeyEnvVar": "GEMINI_API_KEY",
+        "defaultModel": "gemini-2.5-flash",
+        "maxOutputTokens": 4096,
+        "freeTierQuota": {
+          "maxTotalTokens": null,
+          "maxRequests": null,
+          "rpm": 15,
+          "tpm": 250000,
+          "maxConcurrency": 1
+        }
+      },
+      "anthropic": {
+        "priority": 4,
+        "enabled": false,
+        "autoFallback": false,
+        "requiresExplicitApproval": true,
+        "billingModel": "prepaid_pay_as_you_go",
+        "protocol": "anthropic",
+        "baseUrl": "https://api.anthropic.com/v1",
+        "apiKeyEnvVar": "ANTHROPIC_API_KEY",
+        "anthropicVersion": "2023-06-01",
+        "defaultModel": "claude-haiku-4-5-20251001",
+        "allowedModels": ["claude-haiku-4-5-20251001"],
+        "maxOutputTokens": 4096,
+        "timeoutMs": 120000,
+        "promptCaching": true,
+        "batchApi": {
+          "enabled": true,
+          "endpoint": "/messages/batches"
+        },
+        "freeTierQuota": {
+          "maxTotalTokens": null,
+          "maxRequests": null,
+          "rpm": 30,
+          "tpm": 50000,
+          "maxConcurrency": 1
+        },
+        "notes": "Anthropic Messages & Batch API. Disabled by default; verify candidate model ID and pricing before live run."
+      },
+      "openai": {
+        "priority": 5,
+        "enabled": false,
+        "autoFallback": false,
+        "requiresExplicitApproval": true,
+        "billingModel": "prepaid_pay_as_you_go",
+        "protocol": "openai",
+        "baseUrl": "https://api.openai.com/v1",
+        "apiKeyEnvVar": "OPENAI_API_KEY",
+        "defaultModel": "gpt-4o-mini",
+        "allowedModels": ["gpt-4o-mini"],
+        "maxOutputTokens": 4096,
+        "timeoutMs": 120000,
+        "promptCaching": true,
+        "batchApi": {
+          "enabled": true,
+          "endpoint": "/batches"
+        },
+        "freeTierQuota": {
+          "maxTotalTokens": null,
+          "maxRequests": null,
+          "rpm": 30,
+          "tpm": 60000,
+          "maxConcurrency": 1
+        },
+        "notes": "OpenAI Chat Completions & Batch API. Disabled by default; verify candidate model ID and pricing before live run."
+      },
+      "nanogpt": {
+        "priority": 6,
+        "enabled": false,
+        "autoFallback": false,
+        "requiresExplicitApproval": true,
+        "billingModel": "prepaid_pay_as_you_go",
+        "protocol": "openai_compatible",
+        "baseUrl": "https://api.nano-gpt.com/api/v1",
+        "apiKeyEnvVar": "NANOGPT_API_KEY",
+        "defaultModel": "deepseek-chat",
+        "allowedModels": [],
+        "modelOverrides": {
+          "openai/gpt-6-luna": { "supportsTemperature": false }
+        },
+        "maxOutputTokens": 4096,
+        "timeoutMs": 120000,
+        "promptCaching": true,
+        "explicitSystemCacheControl": false,
+        "batchApi": {
+          "enabled": true,
+          "endpoint": "/batches"
+        },
+        "freeTierQuota": {
+          "maxTotalTokens": null,
+          "maxRequests": null,
+          "rpm": 30,
+          "tpm": 60000,
+          "maxConcurrency": 1
+        },
+        "notes": "NanoGPT unified OpenAI-compatible gateway (supports implicit/explicit prompt caching & OpenAI-compatible Batch API). Disabled by default; verify live model IDs & pricing via npm run smoke:nanogpt -- models."
+      }
+    }
+  },
+  "waveTiering": {
+    "wave1_ui_systems": "light_free",
+    "wave2_main_quest": "frontier_free",
+    "wave3_side_lore_journal": "mid_free",
+    "wave4_open_world_voicesets": "light_free",
+    "wave5_p1_risk": "frontier_free"
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "gameRoot": "<PATH_TO_CYBERPUNK_2077>",
+  "wolvenkitCli": "tools/wolvenkit-cli/WolvenKit.CLI.exe"
+}

@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  test-and-hygiene:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run non-WolvenKit automated tests
+        run: >
+          node --test
+          tests/batch-and-providers.test.mjs
+          tests/batch-monitor.test.mjs
+          tests/benchmark-harness.test.mjs
+          tests/context-enrichment.test.mjs
+          tests/core-pipeline.test.mjs
+          tests/formatting-validation.test.mjs
+          tests/hardening.test.mjs
+          tests/inventory.test.mjs
+          tests/kimi-adapter.test.mjs
+          tests/production-readiness.test.mjs
+          tests/prompt-caching-telemetry.test.mjs
+
+      - name: Check repository asset & secret hygiene
+        shell: pwsh
+        run: |
+          node -e "
+          const { execSync } = require('child_process');
+          const tracked = execSync('git ls-files', { encoding: 'utf8' }).trim().split(/\r?\n/).filter(Boolean);
+          const forbiddenRe = /(\.archive$|\.cr2w$|\.env(\.|$)|^config\/paths\.local\.json$|\.sqlite$|^tools\/|^work\/|^dist\/|^\.qwen\/|^docs\/rancangan\/|^docs\/benchmark\/|^docs\/tokenAi\/|^docs\/checkpoints\/|^docs\/RUNBOOK_MANDIRI\.md$)/i;
+          const bad = tracked.filter((f) => forbiddenRe.test(f));
+          if (bad.length > 0) {
+            console.error('Forbidden tracked files found:', bad);
+            process.exit(1);
+          }
+          console.log('Hygiene check passed for ' + tracked.length + ' tracked files.');
+          "

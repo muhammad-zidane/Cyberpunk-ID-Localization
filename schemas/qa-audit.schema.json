@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cyberpunk-id-localization.local/schemas/qa-audit.schema.json",
+  "title": "QaAndAuditRecord",
+  "description": "QA report and append-only audit trail event separating quality score from context/model confidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "recordType", "timestamp"],
+  "properties": {
+    "schemaVersion": { "const": "4b.1.0" },
+    "recordType": { "type": "string", "enum": ["qa_report", "audit_event"] },
+    "eventType": { "type": "string", "minLength": 1 },
+    "runId": { "type": "string", "minLength": 1 },
+    "entryKey": { "type": "string", "minLength": 1 },
+    "field": { "type": "string", "enum": ["femaleVariant", "maleVariant"] },
+    "entryFingerprint": { "type": ["string", "null"] },
+    "hardGatePassed": { "type": "boolean" },
+    "qaScore": { "type": "number", "minimum": 0, "maximum": 100 },
+    "contextConfidence": { "type": "string", "minLength": 1 },
+    "rawModelConfidence": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "uncertaintyReason": { "type": ["string", "null"] },
+    "routingDecision": {
+      "type": "string",
+      "enum": ["auto_pass", "retry_with_feedback", "route_human_review", "skipped"]
+    },
+    "reviewPriority": {
+      "type": ["string", "null"],
+      "enum": ["P0_BLOCKED", "P1_INSUFFICIENT_CONTEXT", "P2_HIGH_VISIBILITY", "P3_QA_SAMPLING", null]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tier", "severity", "code", "message"],
+        "properties": {
+          "tier": { "type": "string", "enum": ["tier1_hard", "tier2_glossary", "tier2_soft_warning"] },
+          "severity": { "type": "string", "enum": ["error", "warning", "info"] },
+          "code": { "type": "string", "minLength": 1 },
+          "message": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "detail": { "type": "object" },
+    "timestamp": { "type": "string", "minLength": 1 },
+    "recordSha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" }
+  }
+}

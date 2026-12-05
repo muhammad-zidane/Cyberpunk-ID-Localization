@@ -1,0 +1,18 @@
+{
+  "contextArchives": {
+    "base_audio": "archive/pc/content/audio_1_general.archive",
+    "ep1_audio": "archive/pc/ep1/audio_1_general.archive",
+    "base_voice": "archive/pc/content/lang_en_voice.archive",
+    "ep1_voice": "archive/pc/ep1/lang_en_voice.archive",
+    "base_gamedata": "archive/pc/content/basegame_4_gamedata.archive",
+    "ep1_gamedata": "archive/pc/ep1/ep1_2_gamedata.archive"
+  },
+  "workDirs": {
+    "contextRoot": "work/context",
+    "contextTmpStage": "work/context/_tmp_stage",
+    "contextIndexes": "work/context/indexes",
+    "contextBundles": "work/context/bundles",
+    "contextReports": "work/reports/context",
+    "contextBaselineReport": "work/reports/context-source-hashes.json"
+  }
+}

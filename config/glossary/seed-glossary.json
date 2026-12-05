@@ -1,0 +1,742 @@
+{
+  "schemaVersion": "5a.1.0",
+  "glossaryVersion": "seed-0.3.0",
+  "languagePair": "en-us->id-id",
+  "stylePolicies": {
+    "uiRegister": "Bahasa Indonesia baku, ringkas, dan konsisten untuk menu, tutorial, serta instruksi antarmuka.",
+    "dialogueRegister": "Bahasa Indonesia alami dan kasual yang adaptif terhadap karakter, faksi, serta relasi antar-penutur (tanpa memaksakan satu pola aku/kamu atau gue/lo secara global).",
+    "creditsPolicy": {
+      "personNamesAndCrew": "keep_english",
+      "rolesAndSectionTitles": "translatable_if_player_facing"
+    }
+  },
+  "terms": [
+    {
+      "termId": "lore_night_city",
+      "domain": "lore",
+      "source": "Night City",
+      "target": "Night City",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Kota metropolitan fiktif tempat berlangsungnya cerita utama.",
+      "usageContext": "Seluruh dialog, UI peta, shard, dan berita.",
+      "forbiddenTranslations": ["Kota Malam"]
+    },
+    {
+      "termId": "lore_dogtown",
+      "domain": "lore",
+      "source": "Dogtown",
+      "target": "Dogtown",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Zona terisolasi di Pacifica pada ekspansi Phantom Liberty.",
+      "usageContext": "Dialog, peta, jurnal, dan berita EP1.",
+      "forbiddenTranslations": ["Kota Anjing"]
+    },
+    {
+      "termId": "lore_cyberware",
+      "domain": "lore",
+      "source": "Cyberware",
+      "target": "Cyberware",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Implan sibernetika yang dipasang ke tubuh manusia.",
+      "usageContext": "UI inventaris, menu Ripperdoc, tutorial, dan dialog."
+    },
+    {
+      "termId": "lore_netrunner",
+      "domain": "lore",
+      "source": "Netrunner",
+      "target": "Netrunner",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Peretas jaringan dan sistem sibernetika melalui antarmuka neural.",
+      "usageContext": "Dialog, lore, musuh, dan deskripsi peran.",
+      "forbiddenTranslations": ["Peretas Jaringan"]
+    },
+    {
+      "termId": "lore_fixer",
+      "domain": "lore",
+      "source": "Fixer",
+      "target": "Fixer",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Perantara kontrak dan pekerjaan bayaran bagi tentara bayaran.",
+      "usageContext": "Dialog, jurnal gig, dan kontak holocall.",
+      "forbiddenTranslations": ["Pembaik", "Perantara"]
+    },
+    {
+      "termId": "lore_ripperdoc",
+      "domain": "lore",
+      "source": "Ripperdoc",
+      "target": "Ripperdoc",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Dokter bedah jalanan spesialis pemasangan cyberware.",
+      "usageContext": "Dialog, mappin vendor, dan tutorial.",
+      "forbiddenTranslations": ["Dokter Bedah"]
+    },
+    {
+      "termId": "lore_relic",
+      "domain": "lore",
+      "source": "Relic",
+      "target": "Relic",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Biochip eksperimental Arasaka yang menyimpan konstruksi kesadaran.",
+      "usageContext": "Cerita utama, UI pohon skill, dan jurnal.",
+      "forbiddenTranslations": ["Relikwi"]
+    },
+    {
+      "termId": "lore_braindance",
+      "domain": "lore",
+      "source": "Braindance",
+      "target": "Braindance",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Rekaman pengalaman sensorik dan emosional langsung dari otak.",
+      "usageContext": "Dialog, tutorial editor BD, shard, dan lore.",
+      "forbiddenTranslations": ["Tarian Otak"]
+    },
+    {
+      "termId": "lore_quickhack",
+      "domain": "lore",
+      "source": "Quickhack",
+      "target": "Quickhack",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Program peretasan cepat yang dikirim ke target melalui cyberdeck.",
+      "usageContext": "Menu combat, tutorial Netrunner, dan item cyberware.",
+      "forbiddenTranslations": ["Retas Cepat"]
+    },
+    {
+      "termId": "lore_cyberdeck",
+      "domain": "lore",
+      "source": "Cyberdeck",
+      "target": "Cyberdeck",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Perangkat keras implan sistem operasi untuk menjalankan quickhack.",
+      "usageContext": "Inventaris, vendor Ripperdoc, dan tutorial."
+    },
+    {
+      "termId": "lore_choom",
+      "domain": "lore",
+      "source": "choom",
+      "target": "choom",
+      "policy": "context_dependent",
+      "status": "approved",
+      "definition": "Sapaan slang jalanan Night City yang berarti teman atau kawan.",
+      "usageContext": "Dialog kasual/jalanan; pertahankan 'choom' bila selaras dengan ritme kalimat.",
+      "allowedVariants": ["choom", "kawan", "sob"]
+    },
+    {
+      "termId": "lore_eddies",
+      "domain": "lore",
+      "source": "eddies",
+      "target": "eddies",
+      "policy": "context_dependent",
+      "status": "approved",
+      "definition": "Sebutan sehari-hari untuk mata uang Eurodollar (eb).",
+      "usageContext": "Dialog jalanan dan deskripsi hadiah; 'Eurodollar' untuk konteks formal/UI.",
+      "allowedVariants": ["eddies", "Eurodollar", "eb"]
+    },
+    {
+      "termId": "lore_chrome",
+      "domain": "lore",
+      "source": "chrome",
+      "target": "chrome",
+      "policy": "context_dependent",
+      "status": "approved",
+      "definition": "Istilah slang jalanan untuk implan cyberware.",
+      "usageContext": "Dialog jalanan atau iklan; 'implan'/'cyberware' jika kalimat menuntut kejelasan.",
+      "allowedVariants": ["chrome", "cyberware", "implan"]
+    },
+    {
+      "termId": "lore_corpo",
+      "domain": "lore",
+      "source": "corpo",
+      "target": "corpo",
+      "policy": "context_dependent",
+      "status": "approved",
+      "definition": "Pegawai korporasi atau gaya hidup/sikap korporat.",
+      "usageContext": "Dialog dan lifepath; dapat memakai 'corpo' atau 'korporat' sesuai konteks.",
+      "allowedVariants": ["corpo", "korporat", "orang korporat"]
+    },
+    {
+      "termId": "lore_flatline",
+      "domain": "lore",
+      "source": "flatline",
+      "target": "flatline",
+      "policy": "context_dependent",
+      "status": "approved",
+      "definition": "Slang jalanan yang berarti tewas, mati, atau membunuh.",
+      "usageContext": "Dialog; pertahankan 'flatline' atau padanan natural seperti 'mampus'/'tewas' sesuai nada penutur.",
+      "allowedVariants": ["flatline", "tewas", "mampus", "mati"]
+    },
+    {
+      "termId": "lore_ice",
+      "domain": "lore",
+      "source": "ICE",
+      "target": "ICE",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Intrusion Countermeasures Electronics — firewall pertahanan jaringan.",
+      "usageContext": "Dialog Netrunner, shard, dan deskripsi quickhack.",
+      "forbiddenTranslations": ["Es"]
+    },
+    {
+      "termId": "lore_arasaka",
+      "domain": "lore",
+      "source": "Arasaka",
+      "target": "Arasaka",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Megakorporasi keamanan dan teknologi asal Jepang.",
+      "usageContext": "Nama entitas korporasi."
+    },
+    {
+      "termId": "lore_militech",
+      "domain": "lore",
+      "source": "Militech",
+      "target": "Militech",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Megakorporasi pertahanan dan senjata asal Amerika Utara.",
+      "usageContext": "Nama entitas korporasi."
+    },
+    {
+      "termId": "lore_kang_tao",
+      "domain": "lore",
+      "source": "Kang Tao",
+      "target": "Kang Tao",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Megakorporasi persenjataan pintar asal Tiongkok.",
+      "usageContext": "Nama entitas korporasi."
+    },
+    {
+      "termId": "lore_netwatch",
+      "domain": "lore",
+      "source": "NetWatch",
+      "target": "NetWatch",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Lembaga pengawas keamanan jaringan global dan Blackwall.",
+      "usageContext": "Nama organisasi."
+    },
+    {
+      "termId": "lore_trauma_team",
+      "domain": "lore",
+      "source": "Trauma Team",
+      "target": "Trauma Team",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Layanan medis bersenjata berbayar tinggi.",
+      "usageContext": "Nama organisasi."
+    },
+    {
+      "termId": "lore_maxtac",
+      "domain": "lore",
+      "source": "MaxTac",
+      "target": "MaxTac",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Unit taktis khusus NCPD untuk menangani cyberpsycho.",
+      "usageContext": "Nama unit penegak hukum."
+    },
+    {
+      "termId": "lore_ncpd",
+      "domain": "lore",
+      "source": "NCPD",
+      "target": "NCPD",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Night City Police Department.",
+      "usageContext": "Nama kepolisian Night City."
+    },
+    {
+      "termId": "lore_blackwall",
+      "domain": "lore",
+      "source": "Blackwall",
+      "target": "Blackwall",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Dinding firewall AI raksasa yang memisahkan Net lama dari Net modern.",
+      "usageContext": "Dialog, lore, dan Phantom Liberty.",
+      "forbiddenTranslations": ["Tembok Hitam"]
+    },
+    {
+      "termId": "lore_cyberpsycho",
+      "domain": "lore",
+      "source": "Cyberpsycho",
+      "target": "Cyberpsycho",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Individu yang mengalami psikosis akibat beban cyberware berlebih.",
+      "usageContext": "Dialog, gig, dan jurnal."
+    },
+    {
+      "termId": "lore_afterlife",
+      "domain": "lore",
+      "source": "Afterlife",
+      "target": "Afterlife",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Bar legendaris para tentara bayaran dan Fixer di Watson.",
+      "usageContext": "Nama lokasi ikonik.",
+      "forbiddenTranslations": ["Alam Baka", "Kehidupan Setelah Mati"]
+    },
+    {
+      "termId": "lore_barghest",
+      "domain": "lore",
+      "source": "BARGHEST",
+      "target": "BARGHEST",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Faksi militer penguasa Dogtown pimpinan Kurt Hansen.",
+      "usageContext": "Nama faksi EP1."
+    },
+    {
+      "termId": "lore_fia",
+      "domain": "lore",
+      "source": "FIA",
+      "target": "FIA",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Federal Intelligence Agency milik NUSA.",
+      "usageContext": "Nama badan intelijen EP1."
+    },
+    {
+      "termId": "lore_nusa",
+      "domain": "lore",
+      "source": "NUSA",
+      "target": "NUSA",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "New United States of America.",
+      "usageContext": "Nama negara."
+    },
+    {
+      "termId": "lore_gang_animals",
+      "domain": "lore",
+      "source": "Animals",
+      "target": "Animals",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Geng jalanan Night City dan Pacifica yang berfokus pada kekuatan fisik dan modifikasi tubuh ekstrem.",
+      "usageContext": "Nama geng/faksi dalam dialog, gig, dan lore.",
+      "allowedVariants": ["Animals", "Animal"],
+      "forbiddenTranslations": ["Hewan", "Hewan-hewan", "Binatang"]
+    },
+    {
+      "termId": "lore_gang_tyger_claws",
+      "domain": "lore",
+      "source": "Tyger Claws",
+      "target": "Tyger Claws",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Geng jalanan berpengaruh di Watson dan Westbrook yang berafiliasi dengan budaya Jepang dan Arasaka.",
+      "usageContext": "Nama geng/faksi dalam dialog, gig, dan UI.",
+      "allowedVariants": ["Tyger Claws", "Tyger Claw"],
+      "forbiddenTranslations": ["Cakar Harimau", "Cakar Macan"]
+    },
+    {
+      "termId": "lore_gang_maelstrom",
+      "domain": "lore",
+      "source": "Maelstrom",
+      "target": "Maelstrom",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Geng ekstremis di Watson yang terobsesi dengan modifikasi cyberware berat.",
+      "usageContext": "Nama geng/faksi dalam dialog, gig, dan cerita utama.",
+      "forbiddenTranslations": ["Pusaran Air"]
+    },
+    {
+      "termId": "lore_gang_valentinos",
+      "domain": "lore",
+      "source": "Valentinos",
+      "target": "Valentinos",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Geng jalanan besar di Heywood yang menjunjung kode kehormatan dan budaya Chicano.",
+      "usageContext": "Nama geng/faksi dalam dialog, gig, dan lore.",
+      "allowedVariants": ["Valentinos", "Valentino"]
+    },
+    {
+      "termId": "lore_gang_6th_street",
+      "domain": "lore",
+      "source": "6th Street",
+      "target": "6th Street",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Geng milisi jalanan di Santo Domingo dan Heywood yang dibentuk oleh veteran Perang Korporasi.",
+      "usageContext": "Nama geng/faksi dalam dialog, gig, dan lore.",
+      "forbiddenTranslations": ["Jalan Keenam", "Jalan ke-6"]
+    },
+    {
+      "termId": "lore_gang_voodoo_boys",
+      "domain": "lore",
+      "source": "Voodoo Boys",
+      "target": "Voodoo Boys",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Geng Netrunner misterius asal Haiti yang berbasis di Pacifica.",
+      "usageContext": "Nama geng/faksi dalam dialog, cerita utama, dan lore.",
+      "forbiddenTranslations": ["Anak-anak Voodoo", "Pemuda Voodoo"]
+    },
+    {
+      "termId": "lore_gang_mox",
+      "domain": "lore",
+      "source": "The Mox",
+      "target": "The Mox",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Geng pelindung pekerja seks dan kaum terpinggirkan yang berbasis di Lizzie's Bar.",
+      "usageContext": "Nama geng/faksi dalam dialog, cerita utama, dan lore.",
+      "allowedVariants": ["The Mox", "Mox", "Moxes"]
+    },
+    {
+      "termId": "lore_gang_scavengers",
+      "domain": "lore",
+      "source": "Scavengers",
+      "target": "Scavengers",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Kelompok kriminal pemburu organ dan cyberware ilegal di Night City dan Dogtown.",
+      "usageContext": "Nama geng/faksi dalam dialog, gig, dan lore.",
+      "allowedVariants": ["Scavengers", "Scavenger", "Scavs", "Scav"],
+      "forbiddenTranslations": ["Pemulung"]
+    },
+    {
+      "termId": "lore_gang_wraiths",
+      "domain": "lore",
+      "source": "Wraiths",
+      "target": "Wraiths",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Kelompok nomad kriminal (Raffen Shiv) yang beroperasi di Badlands.",
+      "usageContext": "Nama geng/faksi dalam dialog, gig, dan lore.",
+      "allowedVariants": ["Wraiths", "Wraith"],
+      "forbiddenTranslations": ["Hantu", "Arwah"]
+    },
+    {
+      "termId": "lore_gang_raffen_shiv",
+      "domain": "lore",
+      "source": "Raffen Shiv",
+      "target": "Raffen Shiv",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Sebutan untuk nomad buangan dan perampok kriminal di Badlands.",
+      "usageContext": "Nama faksi/sebutan dalam dialog, gig, dan lore.",
+      "allowedVariants": ["Raffen Shiv", "Raffen"]
+    },
+    {
+      "termId": "lore_gang_aldecaldos",
+      "domain": "lore",
+      "source": "Aldecaldos",
+      "target": "Aldecaldos",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Klan nomad sekutu Panam Palmer dan Saul Bright di Badlands.",
+      "usageContext": "Nama klan/faksi dalam dialog, cerita utama, dan lore.",
+      "allowedVariants": ["Aldecaldos", "Aldecaldo"]
+    },
+    {
+      "termId": "ui_continue",
+      "domain": "ui",
+      "source": "Continue",
+      "target": "Lanjutkan",
+      "policy": "must_translate",
+      "status": "approved",
+      "definition": "Tombol melanjutkan sesi permainan terakhir.",
+      "usageContext": "Menu utama."
+    },
+    {
+      "termId": "ui_new_game",
+      "domain": "ui",
+      "source": "New Game",
+      "target": "Permainan Baru",
+      "policy": "must_translate",
+      "status": "approved",
+      "definition": "Tombol memulai permainan baru.",
+      "usageContext": "Menu utama."
+    },
+    {
+      "termId": "ui_load_game",
+      "domain": "ui",
+      "source": "Load Game",
+      "target": "Muat Permainan",
+      "policy": "must_translate",
+      "status": "approved",
+      "definition": "Tombol membuka daftar berkas simpanan.",
+      "usageContext": "Menu utama dan jeda."
+    },
+    {
+      "termId": "ui_save_game",
+      "domain": "ui",
+      "source": "Save Game",
+      "target": "Simpan Permainan",
+      "policy": "must_translate",
+      "status": "approved",
+      "definition": "Tombol menyimpan progres permainan.",
+      "usageContext": "Menu jeda."
+    },
+    {
+      "termId": "ui_settings",
+      "domain": "ui",
+      "source": "Settings",
+      "target": "Pengaturan",
+      "policy": "must_translate",
+      "status": "approved",
+      "definition": "Menu konfigurasi audio, grafis, dan kontrol.",
+      "usageContext": "Menu utama dan jeda."
+    },
+    {
+      "termId": "ui_quit_game",
+      "domain": "ui",
+      "source": "Quit Game",
+      "target": "Keluar dari Permainan",
+      "policy": "must_translate",
+      "status": "approved",
+      "definition": "Tombol menutup aplikasi permainan.",
+      "usageContext": "Menu utama dan jeda."
+    },
+    {
+      "termId": "ui_inventory",
+      "domain": "ui",
+      "source": "Inventory",
+      "target": "Inventaris",
+      "policy": "must_translate",
+      "status": "approved",
+      "definition": "Menu perlengkapan, senjata, dan barang milik pemain.",
+      "usageContext": "Hub menu pemain."
+    },
+    {
+      "termId": "ui_journal",
+      "domain": "ui",
+      "source": "Journal",
+      "target": "Jurnal",
+      "policy": "must_translate",
+      "status": "approved",
+      "definition": "Menu daftar misi dan objektif.",
+      "usageContext": "Hub menu pemain."
+    },
+    {
+      "termId": "ui_map",
+      "domain": "ui",
+      "source": "Map",
+      "target": "Peta",
+      "policy": "must_translate",
+      "status": "approved",
+      "definition": "Menu peta Night City dan Dogtown.",
+      "usageContext": "Hub menu pemain."
+    },
+    {
+      "termId": "ui_crafting",
+      "domain": "ui",
+      "source": "Crafting",
+      "target": "Perakitan",
+      "policy": "must_translate",
+      "status": "approved",
+      "definition": "Menu merakit dan meningkatkan item.",
+      "usageContext": "Hub menu pemain."
+    },
+    {
+      "termId": "ui_shards",
+      "domain": "ui",
+      "source": "Shards",
+      "target": "Shard",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Chip data teks yang berisi lore, pesan, atau catatan.",
+      "usageContext": "Menu dan dialog."
+    },
+    {
+      "termId": "ui_street_cred",
+      "domain": "ui",
+      "source": "Street Cred",
+      "target": "Reputasi Jalanan",
+      "policy": "must_translate",
+      "status": "approved",
+      "definition": "Atribut reputasi tentara bayaran untuk membuka gear dan gig.",
+      "usageContext": "UI karakter dan vendor."
+    },
+    {
+      "termId": "ui_ram",
+      "domain": "technical",
+      "source": "RAM",
+      "target": "RAM",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Kapasitas sumber daya cyberdeck untuk menjalankan quickhack.",
+      "usageContext": "HUD peretasan dan inventaris."
+    },
+    {
+      "termId": "ui_armor",
+      "domain": "items",
+      "source": "Armor",
+      "target": "Armor",
+      "policy": "context_dependent",
+      "status": "approved",
+      "definition": "Stat pertahanan fisik dari cyberware atau perlengkapan.",
+      "usageContext": "Stat item dan HUD.",
+      "allowedVariants": ["Armor", "Zirah"]
+    },
+    {
+      "termId": "ui_health",
+      "domain": "ui",
+      "source": "Health",
+      "target": "Nyawa",
+      "policy": "context_dependent",
+      "status": "approved",
+      "definition": "Poin kesehatan pemain (HP).",
+      "usageContext": "UI stat/tutorial: 'Nyawa' atau 'Kesehatan'.",
+      "allowedVariants": ["Nyawa", "Kesehatan"]
+    }
+  ],
+  "characterProfiles": [
+    {
+      "actorId": "player",
+      "actorAliases": ["V"],
+      "register": "adaptive_street_merc",
+      "evidenceBasis": "35.582 baris terverifikasi di sceneContext sebagai protagonis V.",
+      "addressingStyleNotes": "Adaptif terhadap lawan bicara dan situasi: kasual dengan sahabat, pragmatis/profesional dengan klien dan fixer.",
+      "situationalRegisters": [
+        { "situation": "combat_or_danger", "registerNote": "Singkat, tegas, langsung ke inti." },
+        { "situation": "corpo_negotiation", "registerNote": "Terukur, formal-pragmatis atau menjaga jarak." },
+        { "situation": "casual_friends", "registerNote": "Santai, akrab, menggunakan bahasa lisan natural." }
+      ],
+      "relationshipOverrides": [
+        { "addressee": "victor", "pronounNote": "Akrab dan hormat kepada figur mentor lama." },
+        { "addressee": "johnny", "pronounNote": "Blak-blakan, tegang, atau akrab tergantung perkembangan adegan." },
+        { "addressee": "jackie", "pronounNote": "Hangat dan setia kawan seperti saudara." },
+        { "addressee": "myers", "pronounNote": "Formal atau waspada terhadap Presiden NUSA." }
+      ]
+    },
+    {
+      "actorId": "johnny",
+      "actorAliases": ["Johnny", "Johnny Silverhand"],
+      "register": "cynical_rebel_casual",
+      "evidenceBasis": "2.898 baris terverifikasi di sceneContext ('Johnny' + 'johnny').",
+      "addressingStyleNotes": "Tajam, sarkastis, anti-korporat, kasual; hindari bahasa buku atau terlalu sopan.",
+      "situationalRegisters": [
+        { "situation": "commentary_on_corps", "registerNote": "Sinis, blak-blakan, dan konfrontatif." },
+        { "situation": "reflective_moment", "registerNote": "Lebih tenang dan jujur namun tetap tidak baku." }
+      ]
+    },
+    {
+      "actorId": "panam",
+      "actorAliases": ["Panam", "Panam Palmer"],
+      "register": "fierce_direct_nomad",
+      "evidenceBasis": "2.095 baris terverifikasi di sceneContext ('Panam' + 'panam').",
+      "addressingStyleNotes": "Berapi-api, lugas, emosional saat kesal, namun hangat dan loyal kepada orang terdekat."
+    },
+    {
+      "actorId": "judy",
+      "actorAliases": ["Judy", "Judy Alvarez"],
+      "register": "warm_expressive_techie",
+      "evidenceBasis": "1.563 baris terverifikasi di sceneContext ('Judy' + 'judy').",
+      "addressingStyleNotes": "Ekspresif, penuh empati, kasual, kadang melankolis atau sarkastis ringan."
+    },
+    {
+      "actorId": "jackie",
+      "actorAliases": ["Jackie", "Jackie Welles"],
+      "register": "warm_boisterous_street_bro",
+      "evidenceBasis": "1.020 baris terverifikasi di sceneContext ('Jackie' + 'jackie').",
+      "addressingStyleNotes": "Antusias, akrab, penuh humor hangat, sesekali menyisipkan kata Spanyol yang berada di tag <mothertongue>."
+    },
+    {
+      "actorId": "reed",
+      "actorAliases": ["Reed", "Solomon Reed"],
+      "register": "stoic_calculated_agent",
+      "evidenceBasis": "958 baris terverifikasi di sceneContext EP1.",
+      "addressingStyleNotes": "Tenang, terukur, profesional ala agen intelijen; menjaga emosi tetap terkendali."
+    },
+    {
+      "actorId": "songbird",
+      "actorAliases": ["Songbird", "So Mi"],
+      "register": "urgent_sharp_netrunner",
+      "evidenceBasis": "620 baris terverifikasi di sceneContext EP1.",
+      "addressingStyleNotes": "Cepat, cerdas, mendesak saat tertekan, namun dapat berbicara intim/rapuh pada momen personal."
+    },
+    {
+      "actorId": "takemura",
+      "actorAliases": ["Takemura", "Goro Takemura"],
+      "register": "formal_disciplined_bodyguard",
+      "evidenceBasis": "703 baris terverifikasi di sceneContext.",
+      "addressingStyleNotes": "Rapi, baku-terstruktur, berdisiplin tinggi, agak kaku terhadap slang Night City."
+    },
+    {
+      "actorId": "rogue",
+      "actorAliases": ["Rogue", "Rogue Amendiares"],
+      "register": "commanding_veteran_fixer",
+      "evidenceBasis": "912 baris terverifikasi di sceneContext ('rogue' + 'Rogue').",
+      "addressingStyleNotes": "Berwibawa, dingin, berpengalaman, tidak banyak basa-basi."
+    },
+    {
+      "actorId": "kerry",
+      "actorAliases": ["Kerry", "Kerry Eurodyne"],
+      "register": "flamboyant_dramatic_rocker",
+      "evidenceBasis": "624 baris terverifikasi di sceneContext.",
+      "addressingStyleNotes": "Ekspresif, dramatis, kasual-selebritas, sesekali meledak-ledak."
+    },
+    {
+      "actorId": "myers",
+      "actorAliases": ["Myers", "Rosalind Myers"],
+      "register": "authoritative_political_leader",
+      "evidenceBasis": "429 baris terverifikasi di sceneContext EP1.",
+      "addressingStyleNotes": "Tegas, berwibawa, kalkulatif ala pemimpin negara dan mantan komandan militer."
+    },
+    {
+      "actorId": "alex",
+      "actorAliases": ["Alex"],
+      "register": "guarded_dry_spy",
+      "evidenceBasis": "312 baris terverifikasi di sceneContext EP1.",
+      "addressingStyleNotes": "Kering, realistis, waspada, dengan humor sinis tipis."
+    },
+    {
+      "actorId": "victor",
+      "actorAliases": ["Viktor", "Viktor Vektor", "Vik"],
+      "register": "warm_grounded_mentor",
+      "evidenceBasis": "Profil mentor Ripperdoc di quest awal & akhir.",
+      "addressingStyleNotes": "Hangat, tenang, kebapakan, dan pragmatis."
+    },
+    {
+      "actorId": "misty",
+      "actorAliases": ["Misty", "Misty Olszewski"],
+      "register": "gentle_reflective_esoteric",
+      "evidenceBasis": "368 baris terverifikasi di sceneContext.",
+      "addressingStyleNotes": "Lembut, reflektif, penuh perhatian, menggunakan diksi tenang."
+    },
+    {
+      "actorId": "sobchak",
+      "actorAliases": ["Sobchak", "River", "River Ward"],
+      "register": "earnest_grounded_detective",
+      "evidenceBasis": "368 baris terverifikasi di sceneContext atas actorId internal 'Sobchak'.",
+      "addressingStyleNotes": "Tulus, membumi, berhati-hati ala detektif, hangat saat bersama keluarga."
+    },
+    {
+      "actorId": "mitch",
+      "actorAliases": ["Mitch", "Mitch Anderson"],
+      "register": "laidback_loyal_nomad",
+      "evidenceBasis": "467 baris terverifikasi di sceneContext.",
+      "addressingStyleNotes": "Santai, bersahabat, setia kawan ala veteran nomad."
+    },
+    {
+      "actorId": "saul",
+      "actorAliases": ["Saul", "Saul Bright"],
+      "register": "pragmatic_cautious_leader",
+      "evidenceBasis": "375 baris terverifikasi di sceneContext.",
+      "addressingStyleNotes": "Berat, hati-hati, berorientasi kelangsungan klan."
+    },
+    {
+      "actorId": "claire",
+      "actorAliases": ["Claire", "Claire Russell"],
+      "register": "friendly_direct_bartender",
+      "evidenceBasis": "347 baris terverifikasi di sceneContext.",
+      "addressingStyleNotes": "Ramah dan lugas sebagai bartender Afterlife, menjadi dingin/tegas saat membahas dendamnya."
+    }
+  ],
+  "changeLog": []
+}

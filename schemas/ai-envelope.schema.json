@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cyberpunk-id-localization.local/schemas/ai-envelope.schema.json",
+  "title": "AiEnvelope",
+  "description": "Provider-agnostic structured request/response envelope for AI translation adapters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "envelopeType",
+    "requestId",
+    "packageId",
+    "packageFingerprint",
+    "providerId",
+    "modelId",
+    "modelVersion",
+    "adapterVersion",
+    "promptVersion"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "string", "enum": ["4b.1.0", "5a.1.0"] },
+    "envelopeType": { "type": "string", "enum": ["request", "response"] },
+    "requestId": { "type": "string", "minLength": 1 },
+    "packageId": { "type": "string", "minLength": 1 },
+    "packageFingerprint": { "type": "string", "pattern": "^[A-F0-9]{64}$" },
+    "providerId": { "type": "string", "minLength": 1 },
+    "modelId": { "type": "string", "minLength": 1 },
+    "modelVersion": { "type": "string", "minLength": 1 },
+    "adapterVersion": { "type": "string", "minLength": 1 },
+    "promptVersion": { "type": "string", "minLength": 1 },
+    "packageContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wave", "category", "kind", "registerPolicy"],
+      "properties": {
+        "wave": { "type": "string", "minLength": 1 },
+        "category": { "type": "string", "minLength": 1 },
+        "subCategory": { "type": ["string", "null"] },
+        "kind": { "type": "string", "enum": ["onscreen", "subtitle"] },
+        "registerPolicy": { "type": "string", "minLength": 1 },
+        "overlapContextLines": { "type": "array", "items": { "type": "object" } },
+        "matchedGlossaryTerms": { "type": "array", "items": { "type": "object" } },
+        "matchedCharacterProfiles": { "type": "array", "items": { "type": "object" } },
+        "referenceHints": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entryKey", "field", "sourceText"],
+        "properties": {
+          "entryKey": { "type": "string", "minLength": 1 },
+          "field": { "type": "string", "enum": ["femaleVariant", "maleVariant"] },
+          "sourceText": { "type": "string", "minLength": 1 },
+          "qaFeedback": { "type": ["string", "null"] },
+          "context": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "secondaryKey": { "type": ["string", "null"] },
+              "contextConfidence": { "type": "string" },
+              "speakerActorName": { "type": ["string", "null"] },
+              "addresseeActorName": { "type": ["string", "null"] },
+              "isPlayerSpeaker": { "type": "boolean" },
+              "isPlayerAddressee": { "type": "boolean" },
+              "playerGenderTarget": { "type": ["string", "null"] },
+              "isChoiceOption": { "type": "boolean" },
+              "voParams": { "type": ["object", "null"] },
+              "lengthSec": { "type": ["number", "null"] },
+              "journalSummary": { "type": ["string", "null"] },
+              "pairedVariantText": { "type": ["string", "null"] },
+              "inferredSpeakerHint": { "type": ["string", "null"] },
+              "rejectedCandidatesCount": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "translations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entryKey", "field", "translation", "rawModelConfidence", "uncertaintyReason"],
+        "properties": {
+          "entryKey": { "type": "string", "minLength": 1 },
+          "field": { "type": "string", "enum": ["femaleVariant", "maleVariant"] },
+          "translation": { "type": "string" },
+          "rawModelConfidence": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+          "uncertaintyReason": { "type": ["string", "null"] },
+          "glossaryTermsUsed": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "tokenUsage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["promptTokens", "completionTokens", "totalTokens", "estimatedCostUsd"],
+      "properties": {
+        "promptTokens": { "type": "integer", "minimum": 0 },
+        "completionTokens": { "type": "integer", "minimum": 0 },
+        "totalTokens": { "type": "integer", "minimum": 0 },
+        "cachedInputTokens": { "type": "integer", "minimum": 0 },
+        "cacheCreationTokens": { "type": "integer", "minimum": 0 },
+        "estimatedCostUsd": { "type": "number", "minimum": 0 }
+      }
+    },
+    "latencyMs": { "type": "number", "minimum": 0 }
+  }
+}

@@ -1,0 +1,31 @@
+# Local tools, work intermediates, and build outputs
+tools/
+work/
+dist/
+
+# Local configuration and environment files
+config/paths.local.json
+.env
+.env.*
+
+# Game archives and binary REDengine resources
+*.archive
+*.cr2w
+
+# Dependencies, logs, editor and OS files
+node_modules/
+*.log
+*.tmp
+*.bak
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Local agent settings and private planning/benchmark docs
+.qwen/
+docs/rancangan/
+docs/benchmark/
+docs/tokenAi/
+docs/checkpoints/
+docs/RUNBOOK_MANDIRI.md
