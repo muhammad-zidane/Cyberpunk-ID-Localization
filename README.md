@@ -1,5 +1,7 @@
 # Cyberpunk 2077 Indonesian Localization
 
+> **Language:** **English** | [Bahasa Indonesia](README.id.md)
+
 A non-destructive, verification-first localization tooling pipeline for **Cyberpunk 2077 (v2.5 + Phantom Liberty)** targeting Indonesian (`id-ID`) text overrides via `archive/pc/mod/`.
 
 > **Project Status:** Active local-production pipeline. The repository contains the validated PoC, inventory/context enrichment, resumable translation, Translation Memory (TM), human-review, opt-in prompt caching / Batch API / benchmark tooling, and archive-assembly stages. The latest local build (**v7.1**, `asm_31f8b652`) covers UI (including extended HUD/Tutorial/Atribut/Interaction groups and Character Creation fixes) and Main Quest Base (OnScreen Journal/Objectives + Subtitles), not a complete game translation.
