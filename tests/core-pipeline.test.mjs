@@ -456,6 +456,36 @@ describe('4B.2 Mock AI Adapter, Two-Phase QA Engine, & Human Review Queue', () =
     assert.equal(inferredVo.hardGatePassed, true);
     assert.equal(inferredVo.routingDecision, 'route_human_review');
     assert.equal(inferredVo.reviewPriority, 'P1_INSUFFICIENT_CONTEXT');
+
+    // 5. Keep-English glossary allowedVariants are accepted (e.g. "The Mox" -> "Mox")
+    const moxTerm = {
+      termId: 'lore_gang_mox',
+      domain: 'lore',
+      source: 'The Mox',
+      target: 'The Mox',
+      policy: 'keep_english',
+      allowedVariants: ['The Mox', 'Mox', 'Moxes'],
+      forbiddenTranslations: [],
+    };
+    const allowedVariant = runPostAiQa({
+      item: { entryKey: 'k4', field: 'femaleVariant', sourceText: "We're with the Mox." },
+      candidateTranslation: 'Kita dari Mox.',
+      contextBundle: { contextConfidence: 'direct_verified_scene' },
+      glossaryHits: [moxTerm],
+      pipelineCfg,
+      qaAttempt: 1,
+    });
+    assert.equal(allowedVariant.findings.some((f) => f.code === 'GLOSSARY_DNT_MISSING'), false);
+
+    const missingVariant = runPostAiQa({
+      item: { entryKey: 'k5', field: 'femaleVariant', sourceText: "We're with the Mox." },
+      candidateTranslation: 'Kita dari geng itu.',
+      contextBundle: { contextConfidence: 'direct_verified_scene' },
+      glossaryHits: [moxTerm],
+      pipelineCfg,
+      qaAttempt: 1,
+    });
+    assert.equal(missingVariant.findings.some((f) => f.code === 'GLOSSARY_DNT_MISSING'), true);
   });
 
   it('samples P3 deterministically (~1% default), gates human overrides with Tier 1, and writes permanent TM + audit', () => {

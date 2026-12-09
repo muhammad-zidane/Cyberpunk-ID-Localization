@@ -692,6 +692,80 @@ describe('4C.1 Foundation Hardening, Schema, & Assembly Resolver', () => {
     );
   });
 
+  it('accepts stale-glossary patches whose keep-English term uses an allowed variant', async () => {
+    const root = await buildIsolated4CFixture({ includeEp1: false });
+    const pipeCfg = JSON.parse(fs.readFileSync(path.join(root, 'config', 'translation-pipeline.json'), 'utf8'));
+    const baselineSha = sha256Upper(sha256Upper('BASE_TEXT'));
+    const sourceRel = 'base\\sub\\q.json';
+    const sourceAbs = path.join(root, 'work', 'inventory', 'json', 'base', 'sub', 'q.json.json');
+
+    const doc = JSON.parse(fs.readFileSync(sourceAbs, 'utf8'));
+    const entries = doc.Data.RootChunk.root.Data.entries;
+    entries.push({ stringId: '103', femaleVariant: "We're with the Mox.", maleVariant: '' });
+    entries.push({ stringId: '104', femaleVariant: "We're with the Mox.", maleVariant: '' });
+    fs.writeFileSync(sourceAbs, JSON.stringify(doc), 'utf8');
+
+    const sha = 'A'.repeat(64);
+    const mkBundle = (entryId, idx) =>
+      JSON.stringify({
+        schemaVersion: '4a.1.0',
+        sourceBaselineSha256: { textArchives: { base: sha }, contextArchives: { base_audio: sha } },
+        entryKey: `base::${sourceRel}::${entryId}::${idx}`,
+        archive: 'base',
+        depotPath: sourceRel,
+        kind: 'subtitle',
+        category: 'quest_main',
+        entryId,
+        secondaryKey: null,
+        contextConfidence: 'direct_verified_scene',
+        contextSourceKind: 'scene_resource',
+        resolutionStatus: 'resolved_direct',
+        resolutionReason: 'fixture',
+        evidence: [],
+        sceneContext: null,
+        voiceoverContext: null,
+        lengthContext: null,
+        journalContext: null,
+        conflicts: [],
+      });
+    fs.appendFileSync(
+      path.join(root, 'work', 'context', 'bundles', 'base__quest_main.jsonl'),
+      [mkBundle('103', 3), mkBundle('104', 4)].join('\n') + '\n',
+      'utf8'
+    );
+
+    const patchBase = path.join(root, pipeCfg.workDirs.patchesDir, 'base__quest_main.jsonl');
+    const mkPatch = (patchId, entryId, idx, newValue) =>
+      appendJsonlChecked(patchBase, {
+        schemaVersion: '4b.1.0',
+        patchId,
+        entryKey: `base::${sourceRel}::${entryId}::${idx}`,
+        archive: 'base',
+        depotPath: sourceRel,
+        entryId,
+        secondaryKey: null,
+        field: 'femaleVariant',
+        expectedOldSha256: sha256Upper("We're with the Mox."),
+        newValue,
+        status: 'qa_passed',
+        contextConfidence: 'direct_verified_scene',
+        sourceBaselineSha256: baselineSha,
+        glossaryVersion: 'OLD_GLOSSARY',
+        updatedAt: '2026-11-26T10:00:00Z',
+      });
+    mkPatch('pat_103_mox_variant', '103', 3, 'Kita dari Mox.');
+    mkPatch('pat_104_mox_missing', '104', 4, 'Kita dari geng itu.');
+
+    const relaxed = await resolveAssemblyPlan({ projectRoot: root, dryRun: true, allowPriorGlossary: true });
+    assert.equal(relaxed.resolvedEdits.some((e) => e.entryKey === 'base::base\\sub\\q.json::103::3'), true);
+    assert.equal(relaxed.resolvedEdits.some((e) => e.entryKey === 'base::base\\sub\\q.json::104::4'), false);
+    assert.equal(relaxed.manifestPreview.counts.excludedByReason.stale_glossary_version, 1);
+
+    const strict = await resolveAssemblyPlan({ projectRoot: root, dryRun: true });
+    assert.equal(strict.resolvedEdits.some((e) => e.entryKey === 'base::base\\sub\\q.json::103::3'), false);
+    assert.equal(strict.manifestPreview.counts.excludedByReason.stale_glossary_version, 2);
+  });
+
   it('fails closed on conflicting patches, stale source, inactive targets, orphan entries, and corrupted JSONL', async () => {
     const root = await buildIsolated4CFixture();
     const pipeCfg = JSON.parse(fs.readFileSync(path.join(root, 'config', 'translation-pipeline.json'), 'utf8'));

@@ -10,7 +10,7 @@ import {
   computeRecordSha256,
   sha256Upper,
 } from './translation-storage.mjs';
-import { loadGlossaryStore, findMatchingApprovedTerms } from './glossary-store.mjs';
+import { loadGlossaryStore, findMatchingApprovedTerms, isKeepEnglishTermPresent } from './glossary-store.mjs';
 import { checkTier1TmIntegrity, createTmStoreIndex, lookupTmMatch } from './tm-store.mjs';
 import { evaluateDntHardGuard } from './qa-engine.mjs';
 
@@ -90,7 +90,7 @@ function checkGlossaryTermsOnCandidate(glossaryStore, sourceText, targetText) {
   const lowerCand = String(targetText ?? '').toLowerCase();
   const errors = [];
   for (const term of hits) {
-    if (term.policy === 'keep_english' && !lowerCand.includes(term.source.toLowerCase())) {
+    if (term.policy === 'keep_english' && !isKeepEnglishTermPresent(term, targetText)) {
       errors.push(`GLOSSARY_DNT_MISSING:${term.source}`);
     }
     for (const forb of term.forbiddenTranslations ?? []) {

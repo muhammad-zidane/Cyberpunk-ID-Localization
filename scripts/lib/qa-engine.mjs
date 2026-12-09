@@ -1,4 +1,4 @@
-import { findMatchingApprovedTerms } from './glossary-store.mjs';
+import { findMatchingApprovedTerms, isKeepEnglishTermPresent } from './glossary-store.mjs';
 import { checkTier1TmIntegrity, lookupTmMatch } from './tm-store.mjs';
 import { sha256Upper } from './translation-storage.mjs';
 
@@ -382,7 +382,7 @@ export function runPostAiQa({
   const lowerCand = String(candidateTranslation ?? '').toLowerCase();
   for (const term of glossaryHits) {
     if (term.policy === 'keep_english') {
-      if (!lowerCand.includes(term.source.toLowerCase())) {
+      if (!isKeepEnglishTermPresent(term, candidateTranslation)) {
         findings.push({
           tier: 'tier2_glossary',
           severity: 'error',

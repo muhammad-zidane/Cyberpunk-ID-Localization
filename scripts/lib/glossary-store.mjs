@@ -133,6 +133,12 @@ export function findMatchingApprovedTerms(store, sourceText) {
   return hits;
 }
 
+export function isKeepEnglishTermPresent(term, candidateText) {
+  const lowerCand = String(candidateText ?? '').toLowerCase();
+  const accepted = [term?.source, ...(term?.allowedVariants ?? [])].filter(Boolean);
+  return accepted.some((variant) => lowerCand.includes(String(variant).toLowerCase()));
+}
+
 export function proposeGlossaryTerm(glossaryDoc, term, actor = 'operator') {
   const next = structuredClone(glossaryDoc);
   if ((next.terms ?? []).some((t) => t.termId === term.termId)) {
