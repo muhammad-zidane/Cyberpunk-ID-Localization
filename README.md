@@ -21,7 +21,7 @@ A non-destructive, verification-first localization tooling pipeline for **Cyberp
 
 ## Mod Installation (For Players)
 
-- **Release Status:** **v0.7.1-beta (Pre-release)** is available on the [GitHub Releases](https://github.com/muhammad-zidane/Cyberpunk-ID-Localization/releases) page (covering UI & Main Quest Base).
+- **Release Status:** **v0.7.2-beta (Pre-release)** is available on the [GitHub Releases](https://github.com/muhammad-zidane/Cyberpunk-ID-Localization/releases) page (covering UI & Main Quest Base).
 - **Requirements:** A legitimate copy of *Cyberpunk 2077* v2.5 (plus *Phantom Liberty* if installing `CyberpunkID_EP1.archive`).
 - **Install:** Copy `CyberpunkID_Base.archive` and `CyberpunkID_EP1.archive` into `<GAME_ROOT>/archive/pc/mod/` (do **not** install the legacy `CyberpunkID_PoC.archive`). Original game archives are never modified.
 - **Verify Download Integrity (Recommended):** Before copying the `.archive` files, compare their SHA-256 hashes against `SHA256SUMS.txt` attached to the GitHub Release:
@@ -112,6 +112,7 @@ All scripts are defined in [package.json](package.json) and operate strictly wit
 It is important to separate automated pipeline guarantees from actual in-game runtime verification:
 
 ### Automated Pipeline Verification (Passed)
+- **Build v7.4 (`asm_aa88cac1`, 2026-12-09):** `325/325` output files verified via `per_file_direct` round-trip check (`30,624/30,624` edits matched, `0` conflicts, `0` stale glossary candidates, `0` unexpected diffs).
 - **Build v7.1 (`asm_31f8b652`, 2026-12-05):** `325/325` output files verified via `per_file_direct` round-trip check (`30,302/30,302` edits matched, `0` conflicts, `0` unexpected diffs).
 - **Build v0.6 (`asm_c96688af`, 2026-12-01):** `327/327` output files verified via `per_file_direct` round-trip check (`25,767/25,767` edits matched, `0` conflicts, `0` warnings, `0` unexpected diffs).
 - **PoC Sample Scope:** 3 representative files (`62,389` total entries: `62,229` in `onscreens.json`, `6` in `q203_01_wakeup.json`, `154` in `q301_00_holocall_hook.json`) with `9/9` approved edits verified and `0` validation errors.
@@ -120,6 +121,7 @@ It is important to separate automated pipeline guarantees from actual in-game ru
 ### In-Game Runtime Verification
 - **Verified in Gameplay (Cyberpunk 2077 v2.5 PoC):** The earlier PoC targeting `onscreens.json` successfully translated the **five tested main-menu labels** (`Continue`, `New game`, `Load Game`, `Settings`, `Quit Game`) inside the game.
 - **Verified in Gameplay (Cyberpunk 2077 v2.5 — Build v7.1 / `v0.7.1-beta`):** Manual in-game runtime testing on Build v7.1 (`v0.7.1-beta`) has been performed by the author (UI, Character Creation, and Main Quest Base). Untranslated categories (Side Quests, Open World, and Phantom Liberty dialogue) fall back cleanly to English without crashing.
+- **Launch Smoke Test Only (Cyberpunk 2077 v2.5 — Build v7.4 / `v0.7.2-beta`):** The game was launched to the main menu without a crash. **In-game translation quality, dialogue context, and terminology consistency have not yet been manually reviewed**; verification for this release is technical (pipeline QA, Tier-1 gate, round-trip, and checksums).
 
 ---
 

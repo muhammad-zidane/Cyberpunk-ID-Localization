@@ -4,9 +4,9 @@
 
 Pipeline lokalisasi non-destruktif yang mengutamakan verifikasi untuk **Cyberpunk 2077 (v2.5 + Phantom Liberty)** dengan target terjemahan Bahasa Indonesia (`id-ID`) melalui `archive/pc/mod/`.
 
-> **Status Proyek:** Pipeline produksi lokal aktif. Repositori ini berisi *tooling* lengkap (ekstraksi PoC, inventaris & pengayaan konteks, orkestrator terjemahan yang dapat dilanjutkan, Translation Memory, antrean *human review*, *prompt caching* / Batch API / benchmark opt-in, serta *archive assembler*). Build lokal terbaru (**v7.1**, `asm_31f8b652`) mencakup **UI** (menu, pengaturan, HUD, tutorial, atribut RPG, dan perbaikan layar *Character Creation*) serta **Main Quest Base** (OnScreen Journal/Objectives + Subtitle), dan belum mencakup keseluruhan teks game.
+> **Status Proyek:** Pipeline produksi lokal aktif. Repositori ini berisi *tooling* lengkap (ekstraksi PoC, inventaris & pengayaan konteks, orkestrator terjemahan yang dapat dilanjutkan, Translation Memory, antrean *human review*, *prompt caching* / Batch API / benchmark opt-in, serta *archive assembler*). Build lokal terbaru (**v7.4**, `asm_aa88cac1`) mencakup **UI** (menu, pengaturan, HUD, tutorial, atribut RPG, dan perbaikan layar *Character Creation*) serta **Main Quest Base** (OnScreen Journal/Objectives + Subtitle), dan belum mencakup keseluruhan teks game.
 
-> **Build Rilis Terbaru (`v0.7.1-beta`):** `asm_31f8b652` (2026-12-05) menghasilkan dua arsip terpisah (Base dan Phantom Liberty) dengan `30.302` edit teks terverifikasi di `325` file (`324` Base + `1` EP1; `0` konflik). Arsip hasil build dan data kerja turunan game di `dist/` dan `work/` sengaja tidak di-track di Git.
+> **Build Rilis Terbaru (`v0.7.2-beta`):** `asm_aa88cac1` (2026-12-09) menghasilkan dua arsip terpisah (Base dan Phantom Liberty) dengan `30.624` edit teks terverifikasi di `325` file (`324` Base + `1` EP1; `0` konflik; `0` kandidat *stale glossary*). Arsip hasil build dan data kerja turunan game di `dist/` dan `work/` sengaja tidak di-track di Git.
 
 ---
 
@@ -21,7 +21,7 @@ Pipeline lokalisasi non-destruktif yang mengutamakan verifikasi untuk **Cyberpun
 
 ## Cara Pasang Mod (Untuk Pemain)
 
-- **Status Rilis:** **v0.7.1-beta (Pre-release)** sudah tersedia di halaman [GitHub Releases](https://github.com/muhammad-zidane/Cyberpunk-ID-Localization/releases) (mencakup **UI & Main Quest Base**).
+- **Status Rilis:** **v0.7.2-beta (Pre-release)** sudah tersedia di halaman [GitHub Releases](https://github.com/muhammad-zidane/Cyberpunk-ID-Localization/releases) (mencakup **UI & Main Quest Base**).
 - **Syarat:** Salinan resmi *Cyberpunk 2077* v2.5 (ditambah *Phantom Liberty* jika memasang `CyberpunkID_EP1.archive`).
 - **Cara Pasang:**
   1. Unduh `CyberpunkID_Base.archive` dan `CyberpunkID_EP1.archive` dari halaman [GitHub Releases](https://github.com/muhammad-zidane/Cyberpunk-ID-Localization/releases).
@@ -97,11 +97,13 @@ Seluruh skrip didefinisikan di [package.json](package.json) dan hanya beroperasi
 ## Status Verifikasi (Otomatis vs. *In-Game*)
 
 ### Verifikasi Pipeline Otomatis (Lulus)
+- **Build v7.4 (`asm_aa88cac1`, 2026-12-09):** `325/325` file output lulus cek *round-trip* `per_file_direct` (`30.624/30.624` edit cocok, `0` konflik, `0` kandidat *stale glossary*, `0` diff tak terduga).
 - **Build v7.1 (`asm_31f8b652`, 2026-12-05):** `325/325` file output lulus cek *round-trip* `per_file_direct` (`30.302/30.302` edit cocok, `0` konflik, `0` diff tak terduga).
 - **Jaminan Non-Destruktif:** Hash SHA-256 `lang_en_text.archive` sumber terverifikasi identik sebelum dan sesudah pipeline berjalan.
 
 ### Verifikasi Runtime *In-Game*
 - **Terverifikasi di Gameplay (Cyberpunk 2077 v2.5 — Build v7.1 / `v0.7.1-beta`):** Pengujian *in-game* manual pada Build v7.1 (`v0.7.1-beta`) telah dilakukan oleh penulis (UI, *Character Creation*, dan Main Quest Base). Kategori yang belum diterjemahkan (Side Quest, Open World, dan dialog Phantom Liberty) otomatis kembali ke Bahasa Inggris tanpa *crash*.
+- **Hanya Uji Peluncuran (Cyberpunk 2077 v2.5 — Build v7.4 / `v0.7.2-beta`):** Game berhasil dijalankan sampai menu utama tanpa *crash*. **Kualitas terjemahan, konteks dialog, dan konsistensi istilah di dalam gameplay belum ditinjau secara manual**; verifikasi rilis ini bersifat teknis (QA pipeline, Tier-1 gate, *round-trip*, dan checksum).
 
 ---
 
