@@ -1,6 +1,6 @@
 {
   "schemaVersion": "5a.1.0",
-  "glossaryVersion": "seed-0.3.0",
+  "glossaryVersion": "seed-0.4.0",
   "languagePair": "en-us->id-id",
   "stylePolicies": {
     "uiRegister": "Bahasa Indonesia baku, ringkas, dan konsisten untuk menu, tutorial, serta instruksi antarmuka.",
@@ -593,6 +593,50 @@
       "definition": "Poin kesehatan pemain (HP).",
       "usageContext": "UI stat/tutorial: 'Nyawa' atau 'Kesehatan'.",
       "allowedVariants": ["Nyawa", "Kesehatan"]
+    },
+    {
+      "termId": "lore_net",
+      "domain": "lore",
+      "source": "Net",
+      "target": "Net",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Jaringan data global yang menghubungkan sistem sibernetika.",
+      "usageContext": "Dialog, berita, dan teks lore.",
+      "allowedVariants": ["Net"]
+    },
+    {
+      "termId": "ui_outfit",
+      "domain": "ui",
+      "source": "Outfit",
+      "target": "Outfit",
+      "policy": "keep_english",
+      "status": "approved",
+      "definition": "Nama fitur pakaian tersimpan di Wardrobe.",
+      "usageContext": "Menu Wardrobe dan tutorial pakaian.",
+      "allowedVariants": ["Outfit", "outfit"]
+    },
+    {
+      "termId": "ui_wardrobe",
+      "domain": "ui",
+      "source": "Wardrobe",
+      "target": "Lemari Pakaian",
+      "policy": "must_translate",
+      "status": "approved",
+      "definition": "Fitur penyimpanan outfit di apartemen.",
+      "usageContext": "Menu Wardrobe dan tutorial pakaian.",
+      "allowedVariants": ["Lemari Pakaian"]
+    },
+    {
+      "termId": "gen_anteater",
+      "domain": "general",
+      "source": "anteater",
+      "target": "trenggiling",
+      "policy": "must_translate",
+      "status": "approved",
+      "definition": "Nama hewan pemakan semut dan rayap.",
+      "usageContext": "Berita dan teks lore tentang hewan.",
+      "allowedVariants": ["trenggiling"]
     }
   ],
   "characterProfiles": [
@@ -738,5 +782,38 @@
       "addressingStyleNotes": "Ramah dan lugas sebagai bartender Afterlife, menjadi dingin/tegas saat membahas dendamnya."
     }
   ],
-  "changeLog": []
+  "changeLog": [
+    {
+      "changeId": "chg-20261211-net",
+      "termId": "lore_net",
+      "action": "approve",
+      "actor": "local-pilot",
+      "timestamp": "2026-12-11T00:00:00Z",
+      "note": "Menambahkan istilah Net agar tidak diterjemahkan menjadi Jaringan."
+    },
+    {
+      "changeId": "chg-20261211-outfit",
+      "termId": "ui_outfit",
+      "action": "approve",
+      "actor": "local-pilot",
+      "timestamp": "2026-12-11T00:00:00Z",
+      "note": "Menetapkan nama fitur Outfit tetap dalam bahasa Inggris."
+    },
+    {
+      "changeId": "chg-20261211-wardrobe",
+      "termId": "ui_wardrobe",
+      "action": "approve",
+      "actor": "local-pilot",
+      "timestamp": "2026-12-11T00:00:00Z",
+      "note": "Menetapkan terjemahan Wardrobe sebagai Lemari Pakaian."
+    },
+    {
+      "changeId": "chg-20261211-anteater",
+      "termId": "gen_anteater",
+      "action": "approve",
+      "actor": "local-pilot",
+      "timestamp": "2026-12-11T00:00:00Z",
+      "note": "Menambahkan padanan umum anteater menjadi trenggiling."
+    }
+  ]
 }
