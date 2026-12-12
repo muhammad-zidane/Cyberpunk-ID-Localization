@@ -19,7 +19,7 @@ Dokumen ini memetakan rencana rilis mod lokalisasi Bahasa Indonesia secara berta
 | Versi | Fokus Utama | Cakupan Pipeline / Kode Quest | Status |
 | :--- | :--- | :--- | :---: |
 | **`v0.7.1-beta`** | UI Inti/Ekstra & Main Quest Base | `UI Core/Extra`, `Character Creation`, `Main Quest OnScreen` + `Subtitles` (`30.302` edit / `325` file) | **Selesai & Rilis** |
-| **`v0.7.2-beta`** *(opsional)* | Perbaikan Bug UI/Main Quest & Review `P0`/`P1` | Review antrean kritis `v0.7.1-beta` + koreksi *feedback* pemain | Berikutnya |
+| **`v0.7.2-beta`** | Perbaikan Bug UI/Main Quest & Review `P0`/`P1` | Review antrean kritis `v0.7.1-beta`, perbaikan glossary, dan `30.624` edit / `325` file | **Selesai & Rilis** |
 | **`v0.8.x-beta`** | **Side Quests (`sq*`) & Minor Quests (`mq*`) Base** | `base__quest_side.jsonl` (`13.443` entri) + `base__quest_minor.jsonl` (`9.190` entri) | Terjadwal |
 | **`v0.9.x-beta`** | **Items, Gameplay Systems, Open World, Voicesets, & Media Base** | `items_equipment`, `gameplay_systems`, `open_world_*`, `dialogue_voiceset`, `media_broadcast`, `story_quest_lore` | Terjadwal |
 | **`v1.0.0`** | **Full Release Base Game** | Seluruh kategori Base Game tuntas, `0` antrean `P0`/`P1` kritis, uji *in-game* lintas area | Target Base |
@@ -35,8 +35,9 @@ Dokumen ini memetakan rencana rilis mod lokalisasi Bahasa Indonesia secara berta
 - **`v0.7.1-beta` *(Rilis Perdana — 2026-12-05)***
   - **Cakupan:** Menu utama, pengaturan, HUD, tutorial, atribut RPG, perbaikan *Character Creation*, `Main Quest OnScreen` (`100%`), dan subtitle Main Quest Base (`30.302` edit di `325` file: `324` Base + `1` EP1; ~16,5% total slot).
   - **Rilis:** [v0.7.1-beta Pre-release](https://github.com/muhammad-zidane/Cyberpunk-ID-Localization/releases/tag/v0.7.1-beta) (`CyberpunkID_Base.archive`, `CyberpunkID_EP1.archive`, `SHA256SUMS.txt`).
-- **`v0.7.2-beta` *(Pemeliharaan / Opsional)***
-  - **Fokus:** Meninjau antrean *human review* kritis (`P0`/`P1`) dari `v0.7.1-beta`, melengkapi sisa dialog prolog/Act 1 yang tertahan, serta memperbaiki typo atau terjemahan janggal dari laporan pemain.
+- **`v0.7.2-beta` *(Rilis Pemeliharaan — 2026-12-10)***
+  - **Fokus:** Membersihkan antrean review pra-rilis, menerapkan `allowedVariants` glossary, dan menyelesaikan 3 slot stale-glossary. Build `asm_aa88cac1` (v7.4) mencatat `30.624` edit di `325` file (`324` Base + `1` EP1) dengan `0` konflik dan `0` kandidat stale.
+  - **Rilis:** [v0.7.2-beta Pre-release](https://github.com/muhammad-zidane/Cyberpunk-ID-Localization/releases/tag/v0.7.2-beta) (`CyberpunkID_Base.archive`, `CyberpunkID_EP1.archive`, `SHA256SUMS.txt`).
 
 ---
 

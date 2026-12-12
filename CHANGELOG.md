@@ -47,7 +47,7 @@ All notable releases of **Cyberpunk 2077 Indonesian Localization (`id-ID`)** are
 
 ### Verification
 - **Automated Round-Trip (`WolvenKit.CLI`):** `325/325` files and `30,302/30,302` edits verified via `per_file_direct` (`0` conflicts, `0` unexpected diffs).
-- **In-Game Runtime Check:** Manual in-game testing performed by the author on *Cyberpunk 2077* v2.5.
+- **In-Game Runtime Check:** Author-reported manual testing on *Cyberpunk 2077* v2.5; no screenshot, log, or other artifact is stored in the repository, so the claim is not independently reproducible.
 
 ### Known Limitations
 - Untranslated categories (Side Quests, Minor Quests, Open World, Broadcast/Media, and Phantom Liberty dialogue) fall back cleanly to English without crashing.

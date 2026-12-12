@@ -4,9 +4,9 @@
 
 A non-destructive, verification-first localization tooling pipeline for **Cyberpunk 2077 (v2.5 + Phantom Liberty)** targeting Indonesian (`id-ID`) text overrides via `archive/pc/mod/`.
 
-> **Project Status:** Active local-production pipeline. The repository contains the validated PoC, inventory/context enrichment, resumable translation, Translation Memory (TM), human-review, opt-in prompt caching / Batch API / benchmark tooling, and archive-assembly stages. The latest local build (**v7.1**, `asm_31f8b652`) covers UI (including extended HUD/Tutorial/Atribut/Interaction groups and Character Creation fixes) and Main Quest Base (OnScreen Journal/Objectives + Subtitles), not a complete game translation.
+> **Project Status:** Active local-production pipeline. The repository contains the validated PoC, inventory/context enrichment, resumable translation, Translation Memory (TM), human-review, opt-in prompt caching / Batch API / benchmark tooling, opt-in local Hy-MT3 pilot/tag-sanitizer, and archive-assembly stages. The latest local build (**v7.4**, `asm_aa88cac1`) covers UI (including extended HUD/Tutorial/Atribut/Interaction groups and Character Creation fixes) and Main Quest Base (OnScreen Journal/Objectives + Subtitles), not a complete game translation.
 
-> **Latest local build:** `asm_31f8b652` (2026-12-05) produced split Base and Phantom Liberty archives with `30,302` verified text-field edits across `325` files (`324` Base + `1` EP1; `0` conflicts). The generated archives and their underlying game-derived work data remain deliberately untracked under `dist/` and `work/`.
+> **Latest local build:** `asm_aa88cac1` (2026-12-09) produced split Base and Phantom Liberty archives with `30,624` verified text-field edits across `325` files (`324` Base + `1` EP1; `0` conflicts; `0` stale glossary candidates), released as **v0.7.2-beta**. The generated archives and their underlying game-derived work data remain deliberately untracked under `dist/` and `work/`.
 
 ---
 
@@ -99,6 +99,8 @@ All scripts are defined in [package.json](package.json) and operate strictly wit
 | `npm run batch:cli` | `scripts/batch-cli.mjs` | Polls and idempotently ingests opt-in Anthropic/OpenAI/NanoGPT Batch API results through `QaEngine`, `TmStore`, `PatchStore`, `ReviewQueue`, and `UsageQuotaGuard`. |
 | `npm run batch:monitor` | `scripts/batch-monitor.mjs` | Launches a zero-dependency loopback-only (`127.0.0.1`) local web UI to monitor and poll Batch API manifests. |
 | `npm run benchmark:cli` | `scripts/benchmark-cli.mjs` | Builds deterministic stratified 9-category screening datasets, runs provider benchmarks (`baseline`/`cached`), computes `FPSR`/`QPR`/`HIR`/`C_QA`, and exports blind evaluation CSVs. |
+| `npm run pilot:local` | `scripts/pilot-local-hy-mt3.mjs` | Runs a deterministic pilot over the human-review queue against a local Ollama Hy-MT3 model at `127.0.0.1:11434`, writing `results.jsonl`, `report.md`, and `hasil-lengkap.md` under `work/benchmark/`; it never modifies the review queue or TM. |
+| `npm run sanitize:local` | `scripts/sanitize-local-tags.mjs` | Post-processes local pilot output without calling a model: restores invariant tag attributes, repairs missing `=`, and revalidates structure into a new output directory. |
 | `npm run smoke:nanogpt` | `scripts/smoke-test-nanogpt.mjs` | Runs isolated opt-in NanoGPT catalog, prompt-caching, and Batch API smoke checks under `work/smoke-test-nanogpt/`. |
 | `npm run review:queue` | `scripts/review-cli.mjs` | Lists pending `P0`–`P3` human review items and records Tier-1-gated human overrides into `work/translation/`. |
 | `npm run assemble:plan` | `scripts/assemble-localization.mjs --dry-run` | Performs a 100% read-only assembly plan over `decisions.jsonl`, `tm-ledger.jsonl`, `patches/*.jsonl`, and `ContextBundle`s, reporting `uniqueEntries` vs `fieldSlots` and `dntAudit` without writing to `work/` or `dist/`. |
@@ -120,7 +122,7 @@ It is important to separate automated pipeline guarantees from actual in-game ru
 
 ### In-Game Runtime Verification
 - **Verified in Gameplay (Cyberpunk 2077 v2.5 PoC):** The earlier PoC targeting `onscreens.json` successfully translated the **five tested main-menu labels** (`Continue`, `New game`, `Load Game`, `Settings`, `Quit Game`) inside the game.
-- **Verified in Gameplay (Cyberpunk 2077 v2.5 — Build v7.1 / `v0.7.1-beta`):** Manual in-game runtime testing on Build v7.1 (`v0.7.1-beta`) has been performed by the author (UI, Character Creation, and Main Quest Base). Untranslated categories (Side Quests, Open World, and Phantom Liberty dialogue) fall back cleanly to English without crashing.
+- **Author-Reported In-Game Check (Cyberpunk 2077 v2.5 — Build v7.1 / `v0.7.1-beta`):** The author reports manual in-game testing on Build v7.1 (UI, Character Creation, and Main Quest Base). No screenshot, log, or other artifact is stored in the repository, so this claim is **not independently reproducible**; untranslated categories (Side Quests, Open World, and Phantom Liberty dialogue) were reported to fall back cleanly to English without crashing.
 - **Launch Smoke Test Only (Cyberpunk 2077 v2.5 — Build v7.4 / `v0.7.2-beta`):** The game was launched to the main menu without a crash. **In-game translation quality, dialogue context, and terminology consistency have not yet been manually reviewed**; verification for this release is technical (pipeline QA, Tier-1 gate, round-trip, and checksums).
 
 ---

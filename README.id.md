@@ -88,6 +88,7 @@ Seluruh skrip didefinisikan di [package.json](package.json) dan hanya beroperasi
 - **Baseline & PoC:** `npm run hash:capture`, `npm run hash:verify`, `npm run check:freshness`, `npm run extract:sample`, `npm run validate:poc`, `npm run pack:poc`, `npm run verify:roundtrip`
 - **Inventaris & Konteks:** `npm run inventory:extract`, `npm run inventory:build`, `npm run inventory:run`, `npm run context:hash:capture`, `npm run context:hash:verify`, `npm run context:build`
 - **Terjemahan, Review, & Assembly:** `npm run translate:plan`, `npm run translate:mock`, `npm run batch:cli`, `npm run batch:monitor`, `npm run benchmark:cli`, `npm run review:queue`, `npm run assemble:plan`, `npm run assemble:build`
+- **Pipeline Lokal (Hy-MT3):** `npm run pilot:local` (pilot antrean review dengan Ollama lokal) dan `npm run sanitize:local` (perbaikan struktur tag tanpa memanggil model).
 - **Pengujian Otomatis:** `npm test` (menjalankan unit test terisolasi berbasis *fixture* sintetis tanpa menyentuh arsip game asli).
 
 *(Lihat daftar lengkap deskripsi tiap perintah di [README.md](README.md#available-scripts).)*
@@ -102,7 +103,7 @@ Seluruh skrip didefinisikan di [package.json](package.json) dan hanya beroperasi
 - **Jaminan Non-Destruktif:** Hash SHA-256 `lang_en_text.archive` sumber terverifikasi identik sebelum dan sesudah pipeline berjalan.
 
 ### Verifikasi Runtime *In-Game*
-- **Terverifikasi di Gameplay (Cyberpunk 2077 v2.5 — Build v7.1 / `v0.7.1-beta`):** Pengujian *in-game* manual pada Build v7.1 (`v0.7.1-beta`) telah dilakukan oleh penulis (UI, *Character Creation*, dan Main Quest Base). Kategori yang belum diterjemahkan (Side Quest, Open World, dan dialog Phantom Liberty) otomatis kembali ke Bahasa Inggris tanpa *crash*.
+- **Uji In-Game Dilaporkan Penulis (Cyberpunk 2077 v2.5 — Build v7.1 / `v0.7.1-beta`):** Penulis melaporkan pengujian *in-game* manual pada Build v7.1 (UI, *Character Creation*, dan Main Quest Base). Tidak ada screenshot, log, atau artefak lain di repositori, sehingga klaim ini **belum dapat diverifikasi independen**; kategori yang belum diterjemahkan (Side Quest, Open World, dan dialog Phantom Liberty) dilaporkan kembali ke Bahasa Inggris tanpa *crash*.
 - **Hanya Uji Peluncuran (Cyberpunk 2077 v2.5 — Build v7.4 / `v0.7.2-beta`):** Game berhasil dijalankan sampai menu utama tanpa *crash*. **Kualitas terjemahan, konteks dialog, dan konsistensi istilah di dalam gameplay belum ditinjau secara manual**; verifikasi rilis ini bersifat teknis (QA pipeline, Tier-1 gate, *round-trip*, dan checksum).
 
 ---

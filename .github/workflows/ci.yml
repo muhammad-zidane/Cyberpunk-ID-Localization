@@ -35,6 +35,8 @@ jobs:
           tests/kimi-adapter.test.mjs
           tests/production-readiness.test.mjs
           tests/prompt-caching-telemetry.test.mjs
+          tests/review-local-import.test.mjs
+          tests/tag-sanitizer.test.mjs
 
       - name: Check repository asset & secret hygiene
         shell: pwsh
