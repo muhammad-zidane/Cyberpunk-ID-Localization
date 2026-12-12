@@ -317,6 +317,7 @@ function buildPrompt(item, terms) {
     lines.push('Never change tag names or attribute names. Never change values of "o", "m", "l", "id", "context", "actionName", "size", "width", "height", or any numeric/identifier value.');
     lines.push('Attribute "m" is the original foreign-language phrase. Keep its value exactly as in the source, even if it looks translatable.');
     lines.push('Example: <kiroshi l="jpn" o="ええ。始めなさい" t="Yes. You may begin."/> becomes <kiroshi l="jpn" o="ええ。始めなさい" t="Ya. Kamu boleh mulai."/>.');
+    lines.push('Example: <kiroshi l="mex" o="Salud, amiga." t="Cheers, friend."/> becomes <kiroshi l="mex" o="Salud, amiga." t="Bersulang, kawan."/>.');
     lines.push('Example: <mothertongue m="por favor" b="Er, Jackie, "/> becomes <mothertongue m="por favor" b="Eh, Jackie, "/>.');
     lines.push('Example: <mothertongue m="Sin problemas." a=" Meet you by the Delamain."/> becomes <mothertongue m="Sin problemas." a=" Ketemu di dekat Delamain."/>.');
   } else {
