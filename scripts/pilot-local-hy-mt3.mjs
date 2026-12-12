@@ -330,11 +330,14 @@ function buildPrompt(item, terms) {
     lines.push('Example: "You\'re on thin ice" means "you are in danger", not "you are standing on thin ice".');
     lines.push('Example: "ticket someone for feeding candy to bison" means "give them a fine for it", not "give them a ticket to do it".');
     lines.push('Example: "a dagger in the back" means betrayal, not a literal knife.');
+    lines.push('Example: "pulls strings" means "uses influence behind the scenes", not "bribes".');
   }
   lines.push('Preserve who does what: keep subjects, objects, and pronoun referents accurate. Do not change "her"/"him"/"them" into a reflexive or a different person.');
   lines.push('A glossary term that is also a common word (for example, "outfit") is kept only when it names the feature or brand; otherwise translate its meaning in context.');
   lines.push('Keep profanity, humor, and emotional intensity at the same level as the source; do not soften them.');
   lines.push('Keep character names, place names, and brand names unchanged unless the glossary says otherwise.');
+  lines.push('Example: "So Mi" is a character name, not the words "so" + "mi"; keep it unchanged.');
+  lines.push('Example: "So Mi told us she is dying" means the character So Mi is the subject; do not read "So" as the conjunction "jadi".');
   lines.push('Preserve all placeholders, variable names, markup tags, and escape sequences such as \\n exactly as they appear.');
   lines.push('Only output the translated result without any additional explanation:');
   lines.push('');
