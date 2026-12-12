@@ -48,7 +48,30 @@ describe('tag sanitizer: structure repair', () => {
       unresolved: 0,
       movedOToT: 0,
       quoteRepairs: 0,
+      equalsRepairs: 0,
     });
+  });
+
+  it('repairs an attribute missing the equals sign', () => {
+    const source = '<kiroshi l="creo" o="Sa ki santi?" t="What is that stink?" b="" a=""/>';
+    const raw = '<kiroshi l="creo" o="Sa ki santi?" t"Apa bau busuk itu?" b="" a=""/>';
+    const result = sanitizeTagStructure(source, raw);
+
+    assert.equal(result.equalsRepairs, 1);
+    assert.equal(result.unresolved, 0);
+    assert.equal(
+      result.output,
+      '<kiroshi l="creo" o="Sa ki santi?" t="Apa bau busuk itu?" b="" a=""/>'
+    );
+  });
+
+  it('does not insert an equals sign inside an unescaped quoted value', () => {
+    const source = '<mothertongue l="creo" m="ranyon" b="I know. I scanned him. Only a normal, filthy " a="."/>';
+    const raw = '<mothertongue l="creo" m="ranyon" b="Aku tahu. Aku memindainya. Cuma " biasa, kotor " a="."/>';
+    const result = sanitizeTagStructure(source, raw);
+
+    assert.equal(result.equalsRepairs, 0);
+    assert.ok(!result.output.includes('kotor ="'));
   });
 
   it('reports unchanged_tags when the model preserves the source tag', () => {
@@ -101,6 +124,23 @@ describe('tag sanitizer: validation flags', () => {
     );
     assert.equal(result.status, 'review');
     assert.ok(result.flags.includes('newline_mismatch'));
+  });
+
+  it('flags unchanged translatable attributes as review', () => {
+    const source = '<kiroshi l="eng" t="Hello" b="That was you... " a=""/>';
+    const output = '<kiroshi l="eng" t="Halo" b="That was you... " a=""/>';
+    const result = validateOutput({ sourceText: source }, output, []);
+
+    assert.equal(result.status, 'review');
+    assert.ok(result.flags.includes('attr_untranslated:b'));
+  });
+
+  it('does not flag a proper noun attribute', () => {
+    const source = '<mothertongue l="fra" m="monsieur" b="We were discussing local politics. " a=" Kurt Hansen."/>';
+    const output = '<mothertongue l="fra" m="monsieur" b="Kami lagi bahas politik lokal. " a=" Kurt Hansen."/>';
+    const result = validateOutput({ sourceText: source }, output, []);
+
+    assert.ok(!result.flags.some((flag) => flag.startsWith('attr_untranslated:')));
   });
 
   it('flags a missing glossary target', () => {

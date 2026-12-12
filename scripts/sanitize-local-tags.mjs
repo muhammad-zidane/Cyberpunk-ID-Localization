@@ -93,6 +93,7 @@ function main() {
         unresolved: result.unresolved,
         movedOToT: result.movedOToT,
         quoteRepairs: result.quoteRepairs ?? 0,
+        equalsRepairs: result.equalsRepairs ?? 0,
         changed: result.output !== (row.modelOutput ?? ''),
       },
       originalValidation: row.validation,
@@ -117,6 +118,7 @@ function main() {
   const changedCount = sanitized.filter((row) => row.sanitizer.changed).length;
   const unresolvedCount = sanitized.filter((row) => row.sanitizer.unresolved > 0).length;
   const movedCount = sanitized.filter((row) => row.sanitizer.movedOToT > 0).length;
+  const equalsCount = sanitized.filter((row) => row.sanitizer.equalsRepairs > 0).length;
 
   const lines = [];
   lines.push('# Sanitasi tag output lokal Hy-MT3');
@@ -137,6 +139,7 @@ function main() {
   lines.push(`- Output berubah: **${changedCount}**`);
   lines.push(`- Nilai atribut dipulihkan/diperbaiki: **${changedCount - unresolvedCount}**`);
   lines.push(`- Atribut "o" dipindah ke "t": **${movedCount}**`);
+  lines.push(`- Atribut tanpa "=" diperbaiki: **${equalsCount}**`);
   lines.push(`- Masih unresolved: **${unresolvedCount}**`);
   lines.push('');
   lines.push('Rincian aksi:');
@@ -202,6 +205,7 @@ function main() {
     changedCount,
     unresolvedCount,
     movedCount,
+    equalsCount,
     residualFailures: residual.length,
     review: review.length,
     actionCounts,

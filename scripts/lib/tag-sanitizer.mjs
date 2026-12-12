@@ -165,23 +165,71 @@ function escapeAttr(value) {
   return String(value).replace(/\\"/g, '"').replace(/"/g, '\\"');
 }
 
+function repairMissingEqualsInTag(tag) {
+  let output = '';
+  let index = 0;
+  let inQuote = false;
+  let quote = null;
+  let fixes = 0;
+
+  while (index < tag.length) {
+    const char = tag[index];
+    if (inQuote) {
+      output += char;
+      if (char === '\\' && index + 1 < tag.length) {
+        output += tag[index + 1];
+        index += 2;
+        continue;
+      }
+      if (char === quote) inQuote = false;
+      index++;
+      continue;
+    }
+    if (char === '"' || char === "'") {
+      inQuote = true;
+      quote = char;
+      output += char;
+      index++;
+      continue;
+    }
+    if (/\s/.test(char)) {
+      const rest = tag.slice(index + 1);
+      const match = rest.match(/^([A-Za-z][\w-]*)(\s*)"/);
+      if (match && (TRANSLATABLE_ATTRS.has(match[1]) || INVARIANT_ATTRS.has(match[1]))) {
+        output += `${char}${match[1]}${match[2]}="`;
+        index += 1 + match[1].length + match[2].length + 1;
+        inQuote = true;
+        quote = '"';
+        fixes++;
+        continue;
+      }
+    }
+    output += char;
+    index++;
+  }
+
+  return { tag: output, fixes };
+}
+
 function rebuildTag(sourceTag, outputTag) {
+  const repairedOutput = repairMissingEqualsInTag(outputTag);
+  const safeOutputTag = repairedOutput.tag;
   const sourceName = tagName(sourceTag);
-  const outputName = tagName(outputTag);
+  const outputName = tagName(safeOutputTag);
   if (sourceName == null && outputName == null) {
-    return { tag: outputTag, unresolved: false, unresolvedAttrs: [], movedOToT: false };
+    return { tag: outputTag, unresolved: false, unresolvedAttrs: [], movedOToT: false, equalsRepairs: 0 };
   }
   if (!sourceName || sourceName !== outputName) {
-    return { tag: outputTag, unresolved: true, movedOToT: false };
+    return { tag: outputTag, unresolved: true, movedOToT: false, equalsRepairs: 0 };
   }
 
   const sourceAttrs = parseAttrs(sourceTag);
   if (sourceAttrs.length === 0) {
-    return { tag: sourceTag, unresolved: false, unresolvedAttrs: [], movedOToT: false };
+    return { tag: sourceTag, unresolved: false, unresolvedAttrs: [], movedOToT: false, equalsRepairs: 0 };
   }
 
   const outputAttrs = parseOutputValues(
-    balanceQuotes(outputTag),
+    balanceQuotes(safeOutputTag),
     sourceAttrs.map((attr) => attr.name)
   );
   const sourceMap = new Map(sourceAttrs.map((attr) => [attr.name, attr.value]));
@@ -226,6 +274,7 @@ function rebuildTag(sourceTag, outputTag) {
     unresolved: unresolvedAttrs.length > 0,
     unresolvedAttrs,
     movedOToT,
+    equalsRepairs: repairedOutput.fixes,
   };
 }
 
@@ -241,21 +290,23 @@ export function sanitizeTagStructure(sourceText, outputText) {
   const sourceTags = extractTags(sourceText);
   const outputTags = extractTags(outputText);
   if (sourceTags.length === 0) {
-    return { output: outputText, action: 'no_tags', unresolved: 0, movedOToT: 0, quoteRepairs: 0 };
+    return { output: outputText, action: 'no_tags', unresolved: 0, movedOToT: 0, quoteRepairs: 0, equalsRepairs: 0 };
   }
   if (sourceTags.length !== outputTags.length) {
-    return { output: outputText, action: 'unresolved_tag_count', unresolved: 1, movedOToT: 0, quoteRepairs: 0 };
+    return { output: outputText, action: 'unresolved_tag_count', unresolved: 1, movedOToT: 0, quoteRepairs: 0, equalsRepairs: 0 };
   }
 
   let index = 0;
   let unresolved = 0;
   let movedOToT = 0;
+  let equalsRepairs = 0;
   let changed = false;
   let output = mapTags(outputText, (outputTag) => {
     const sourceTag = sourceTags[index++];
     const rebuilt = rebuildTag(sourceTag, outputTag);
     if (rebuilt.unresolved) unresolved++;
     if (rebuilt.movedOToT) movedOToT++;
+    if (rebuilt.equalsRepairs) equalsRepairs += rebuilt.equalsRepairs;
     if (rebuilt.tag !== outputTag) changed = true;
     return rebuilt.tag;
   });
@@ -278,6 +329,7 @@ export function sanitizeTagStructure(sourceText, outputText) {
     unresolved,
     movedOToT,
     quoteRepairs: quoteRepair.count,
+    equalsRepairs,
   };
 }
 
@@ -314,6 +366,25 @@ function hasTranslatableText(text) {
     }
   }
   return false;
+}
+
+function translatableAttributeMisses(sourceText, outputText) {
+  const sourceTags = extractTags(sourceText);
+  const outputTags = extractTags(outputText);
+  const misses = [];
+  for (let index = 0; index < Math.min(sourceTags.length, outputTags.length); index++) {
+    const sourceAttrs = new Map(parseAttrs(sourceTags[index]).map((attr) => [attr.name, attr.value]));
+    const outputAttrs = new Map(parseAttrs(outputTags[index]).map((attr) => [attr.name, attr.value]));
+    for (const [name, value] of sourceAttrs) {
+      if (!TRANSLATABLE_ATTRS.has(name)) continue;
+      if (!/[A-Za-z]{2,}/.test(value)) continue;
+      if (outputAttrs.get(name) !== value) continue;
+      const trimmed = value.trim().replace(/[.!?…]+$/u, '');
+      if (looksLikeProperNoun(trimmed)) continue;
+      misses.push(name);
+    }
+  }
+  return [...new Set(misses)];
 }
 
 export function looksLikeProperNoun(text) {
@@ -363,6 +434,9 @@ export function validateOutput(item, output, terms) {
   if (!tagsOk) flags.push('tag_structure_changed');
   if (!tagValuesOk) flags.push('tag_value_changed');
   if (!newlinesOk) flags.push('newline_mismatch');
+  for (const name of translatableAttributeMisses(item.sourceText, output)) {
+    flags.push(`attr_untranslated:${name}`);
+  }
 
   const lengthRatio = output.length / Math.max(1, item.sourceText.length);
   if (lengthRatio < 0.35 || lengthRatio > 3) flags.push('length_ratio');
