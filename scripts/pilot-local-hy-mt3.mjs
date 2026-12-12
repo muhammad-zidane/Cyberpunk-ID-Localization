@@ -17,6 +17,7 @@ const DEFAULTS = {
   seed: 42,
   numCtx: 4096,
   numPredict: 384,
+  reviewIds: [],
   force: false,
   dryRun: false,
   reportOnly: false,
@@ -48,6 +49,8 @@ Opsi:
   --out-dir=<path>      default ${DEFAULTS.outDir}
   --size=<n>            jumlah sampel yang dipilih (default 50)
   --limit=<n>           batasi yang diproses pada run ini (default semua)
+  --num-predict=<n>     batas token output per string (default ${DEFAULTS.numPredict})
+  --review-id=<id>      proses hanya review ID tertentu (bisa dipisah koma)
   --temperature=<n>     default ${DEFAULTS.temperature}
   --seed=<n>            default ${DEFAULTS.seed}
   --force               abaikan hasil sebelumnya, mulai dari awal
@@ -61,7 +64,7 @@ Skrip ini TIDAK mengubah review-queue.jsonl atau TM.`);
 
 function parseArgs(argv) {
   const opts = { ...DEFAULTS };
-  const valueKeys = new Set(['model', 'base-url', 'queue', 'glossary', 'out-dir', 'size', 'limit', 'temperature', 'seed']);
+  const valueKeys = new Set(['model', 'base-url', 'queue', 'glossary', 'out-dir', 'size', 'limit', 'num-predict', 'review-id', 'temperature', 'seed']);
   for (let i = 0; i < argv.length; i++) {
     const raw = argv[i];
     if (raw === '--help' || raw === '-h') {
@@ -89,6 +92,10 @@ function parseArgs(argv) {
     else if (key === 'out-dir') opts.outDir = value;
     else if (key === 'size') opts.size = Math.max(1, Number.parseInt(value, 10) || 1);
     else if (key === 'limit') opts.limit = Math.max(1, Number.parseInt(value, 10) || 1);
+    else if (key === 'num-predict') opts.numPredict = Math.max(1, Number.parseInt(value, 10) || 1);
+    else if (key === 'review-id') {
+      opts.reviewIds.push(...String(value).split(',').map((id) => id.trim()).filter(Boolean));
+    }
     else if (key === 'temperature') opts.temperature = Number(value);
     else if (key === 'seed') opts.seed = Number(value);
     else if (key === 'force') opts.force = true;
@@ -210,6 +217,25 @@ function selectSamples(queue, size = 50) {
       long: buckets.long.length,
       short: buckets.short.length,
     },
+  };
+}
+
+function selectTargeted(queue, reviewIds) {
+  const wanted = new Set(reviewIds);
+  const seen = new Set();
+  const selected = [];
+  for (const item of queue) {
+    if (!wanted.has(item.reviewId) || seen.has(item.reviewId)) continue;
+    if (!item.sourceText || typeof item.sourceText !== 'string') continue;
+    seen.add(item.reviewId);
+    item.__pilotBucket = 'targeted';
+    selected.push(item);
+  }
+  return {
+    selected,
+    uniqueCount: selected.length,
+    bucketCounts: { targeted: selected.length },
+    missing: reviewIds.filter((id) => !seen.has(id)),
   };
 }
 
@@ -768,11 +794,18 @@ async function main() {
   const queuePath = path.resolve(PROJECT_ROOT, opts.queue);
   const glossaryPath = path.resolve(PROJECT_ROOT, opts.glossary);
   const queue = readJsonl(queuePath);
-  const { selected, uniqueCount, bucketCounts } = selectSamples(queue, opts.size);
+  const targeted = opts.reviewIds.length > 0;
+  const selection = targeted
+    ? selectTargeted(queue, opts.reviewIds)
+    : selectSamples(queue, opts.size);
+  const { selected, uniqueCount, bucketCounts } = selection;
+  if (targeted && selection.missing.length > 0) {
+    throw new Error(`Review ID tidak ditemukan di queue: ${selection.missing.join(', ')}`);
+  }
   const termById = loadGlossaryTerms(glossaryPath);
 
   console.log(`Review queue: ${queue.length} baris, ${uniqueCount} teks unik.`);
-  console.log(`Seleksi: ${selected.length} string (target ${opts.size})`);
+  console.log(`Seleksi: ${selected.length} string (${targeted ? 'targeted' : `target ${opts.size}`})`);
   console.log(`Bucket tersedia: ${JSON.stringify(bucketCounts)}`);
 
   const toProcess = selected.slice(0, opts.limit ?? selected.length);
@@ -796,7 +829,7 @@ async function main() {
     generatedAt: new Date().toISOString(),
     uniqueCount,
     bucketCounts,
-    size: opts.size,
+    size: targeted ? selected.length : opts.size,
     limit: opts.limit ?? selected.length,
     samples: samples.map((sample) => ({
       reviewId: sample.reviewId,
@@ -851,6 +884,7 @@ async function main() {
         temperature: opts.temperature,
         seed: opts.seed,
         numCtx: opts.numCtx,
+        numPredict: opts.numPredict,
         terms: sample.terms.map((term) => ({
           termId: term.termId,
           source: term.source,
@@ -889,6 +923,7 @@ async function main() {
         temperature: opts.temperature,
         seed: opts.seed,
         numCtx: opts.numCtx,
+        numPredict: opts.numPredict,
         terms: sample.terms.map((term) => ({ termId: term.termId, source: term.source, target: term.target })),
         validation: { status: 'error', flags: ['request_error'], checks: {} },
         timing: { wallMs: Date.now() - startedAt, evalCount: 0, tokPerSec: 0 },
