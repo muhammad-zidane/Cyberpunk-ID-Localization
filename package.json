@@ -23,6 +23,8 @@
     "batch:cli": "node scripts/batch-cli.mjs",
     "batch:monitor": "node scripts/batch-monitor.mjs",
     "benchmark:cli": "node scripts/benchmark-cli.mjs",
+    "pilot:local": "node scripts/pilot-local-hy-mt3.mjs",
+    "sanitize:local": "node scripts/sanitize-local-tags.mjs",
     "smoke:nanogpt": "node scripts/smoke-test-nanogpt.mjs",
     "review:queue": "node scripts/review-cli.mjs",
     "assemble:plan": "node scripts/assemble-localization.mjs --dry-run",
