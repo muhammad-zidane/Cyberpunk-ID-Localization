@@ -291,3 +291,109 @@ export function importReviewBatch({
   }
   return { applied, skippedUnfilled, totalRows: rows.length };
 }
+
+/**
+ * Enqueues sanitized local candidates for human review.
+ * Only rows whose validation.status is 'pass' are imported; duplicates by
+ * entryKey::field are skipped. dryRun validates and counts without writing.
+ */
+export function enqueueLocalCandidates({
+  queue,
+  reviewSchema = null,
+  inputPath,
+  priority = 'P2_HIGH_VISIBILITY',
+  reasonCode = 'LOCAL_IMPORT',
+  contextPrefix = 'local_import',
+  dryRun = false,
+}) {
+  const rows = fs
+    .readFileSync(inputPath, 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => line.trim())
+    .map((line) => JSON.parse(line));
+
+  const existingSlots = new Set(
+    queue.items.map((item) => `${item.entryKey}::${item.field ?? 'femaleVariant'}`)
+  );
+  let imported = 0;
+  let skippedExisting = 0;
+  let skippedNotPass = 0;
+  let skippedInvalid = 0;
+  const reviewIds = [];
+
+  for (const row of rows) {
+    if ((row?.validation?.status ?? 'fail') !== 'pass') {
+      skippedNotPass++;
+      continue;
+    }
+    const entryKey = row.entryKey;
+    const field = row.field ?? 'femaleVariant';
+    const sourceText = row.sourceText;
+    const candidateTranslation = row.sanitizedOutput ?? row.modelOutput ?? null;
+    if (
+      !entryKey ||
+      !sourceText ||
+      typeof candidateTranslation !== 'string' ||
+      !candidateTranslation.trim()
+    ) {
+      skippedInvalid++;
+      continue;
+    }
+
+    const slot = `${entryKey}::${field}`;
+    if (existingSlots.has(slot)) {
+      skippedExisting++;
+      continue;
+    }
+
+    const item = {
+      schemaVersion: '4b.1.0',
+      reviewId: `rev_${sha256Upper(`${entryKey}|${field}|${priority}|${queue.items.length + imported}`).slice(0, 16)}`,
+      priority,
+      reasonCode,
+      entryKey,
+      field,
+      category: row.category ?? 'unknown',
+      sourceText,
+      contextBundleRef: `${contextPrefix}#${entryKey}`,
+      contextSummary: null,
+      glossaryHits: (row.terms ?? []).map((term) => term.termId),
+      qaFindings: (row.validation?.flags ?? []).map((code) => ({ code, severity: 'warning' })),
+      entryFingerprint: null,
+      candidateTranslation,
+      qaErrors: [],
+      status: 'pending',
+      decision: null,
+      revisionHistory: [],
+      reviewerNote: null,
+      createdAt: new Date().toISOString(),
+      resolvedAt: null,
+    };
+
+    if (reviewSchema) {
+      const validation = validateAgainstSchema(reviewSchema, item);
+      if (!validation.passed) {
+        skippedInvalid++;
+        continue;
+      }
+    }
+
+    existingSlots.add(slot);
+    if (!dryRun) {
+      const persisted = appendJsonlChecked(queue.queuePath, item);
+      queue.items.push(persisted);
+    }
+    reviewIds.push(item.reviewId);
+    imported++;
+  }
+
+  return {
+    totalRows: rows.length,
+    imported,
+    skippedExisting,
+    skippedNotPass,
+    skippedInvalid,
+    dryRun,
+    reviewIds,
+  };
+}

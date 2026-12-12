@@ -12,6 +12,7 @@ import {
   recordReviewDecision,
   exportReviewBatch,
   importReviewBatch,
+  enqueueLocalCandidates,
 } from './lib/review-queue.mjs';
 import { loadTmStore } from './lib/tm-store.mjs';
 
@@ -315,6 +316,8 @@ async function main() {
   let note = null;
   let exportPath = null;
   let importPath = null;
+  let enqueueLocalPath = null;
+  let dryRun = false;
 
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -334,6 +337,8 @@ async function main() {
     else if (a === '--note' && argv[i + 1]) note = argv[++i];
     else if (a === '--export' && argv[i + 1]) exportPath = path.resolve(argv[++i]);
     else if (a === '--import' && argv[i + 1]) importPath = path.resolve(argv[++i]);
+    else if (a === '--enqueue-local' && argv[i + 1]) enqueueLocalPath = path.resolve(argv[++i]);
+    else if (a === '--dry-run') dryRun = true;
     else throw new Error(`Unknown argument: ${a}`);
   }
 
@@ -394,6 +399,18 @@ async function main() {
   if (exportPath) {
     const batch = exportReviewBatch({ queue, priority, cluster, limit, outPath: exportPath });
     console.log(JSON.stringify({ exportedCount: batch.count, outPath: exportPath }, null, 2));
+    return;
+  }
+
+  if (enqueueLocalPath) {
+    const result = enqueueLocalCandidates({
+      queue,
+      reviewSchema,
+      inputPath: enqueueLocalPath,
+      priority: priority ?? 'P2_HIGH_VISIBILITY',
+      dryRun,
+    });
+    console.log(JSON.stringify(result, null, 2));
     return;
   }
 
