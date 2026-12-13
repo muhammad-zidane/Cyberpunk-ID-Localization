@@ -413,6 +413,15 @@ export class HttpAiAdapter {
       }
 
       if (!parsedPayload || !Array.isArray(parsedPayload.translations)) {
+        const diagItems = (requestEnvelope.items ?? [])
+          .map((it) => `${it.entryKey}::${it.field}`)
+          .join(',');
+        console.error(
+          `[diag] MALFORMED_STRUCTURED_OUTPUT package=${requestEnvelope.packageId} items=${diagItems}`
+        );
+        console.error(
+          `[diag] payload=${redactSecret(JSON.stringify(parsedPayload ?? null), apiKey).slice(0, 1500)}`
+        );
         if (this.quotaGuard && reservation) {
           this.quotaGuard.reconcileAttempt(reservation, {
             packageId: requestEnvelope.packageId,
