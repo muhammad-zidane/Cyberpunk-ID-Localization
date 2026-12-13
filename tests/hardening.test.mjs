@@ -893,6 +893,62 @@ describe('5. Idempotency & JSONL Recovery Hardening', () => {
     assert.equal(second.totals.packagesExecuted, 0);
   });
 
+  it('skipAlreadyPatched also skips emitted needs_human_review slots (no zero-yield loop)', async () => {
+    const root = await buildIsolatedPipelineFixture();
+    const first = await runTranslationPipeline({
+      projectRoot: root,
+      provider: 'mock',
+      adapter: makeFixedAdapter((it) => `Terjemahan yang cukup panjang ${it.sourceText}`, {
+        rawModelConfidence: 0.4,
+      }),
+      checkLiveSources: true,
+    });
+    assert.equal(first.totals.actualPatched > 0, true);
+
+    const patchPath = path.join(root, 'work', 'translation', 'patches', 'base__quest_main.jsonl');
+    const patches = recoverJsonlLog(patchPath).records;
+    assert.equal(patches.some((r) => r.status === 'needs_human_review'), true);
+
+    const second = await runTranslationPipeline({
+      projectRoot: root,
+      provider: 'mock',
+      adapter: makeFixedAdapter((it) => `Terjemahan yang cukup panjang ${it.sourceText}`, {
+        rawModelConfidence: 0.4,
+      }),
+      skipAlreadyPatched: true,
+      checkLiveSources: true,
+    });
+    assert.equal(second.totals.skippedAlreadyPatched, patches.length);
+    assert.equal(second.totals.packagesExecuted, 0);
+    assert.equal(second.totals.actualPatched, 0);
+  });
+
+  it('zero-yield guard halts after repeated packages with no new patch or review', async () => {
+    const root = await buildIsolatedPipelineFixture();
+    const first = await runTranslationPipeline({
+      projectRoot: root,
+      provider: 'mock',
+      adapter: makeFixedAdapter((it) => `Terjemahan yang cukup panjang ${it.sourceText}`, {
+        rawModelConfidence: 0.4,
+      }),
+      checkLiveSources: true,
+    });
+    assert.equal(first.totals.actualPatched, 2);
+
+    const second = await runTranslationPipeline({
+      projectRoot: root,
+      provider: 'mock',
+      adapter: makeFixedAdapter((it) => `Terjemahan yang cukup panjang ${it.sourceText}`, {
+        rawModelConfidence: 0.4,
+      }),
+      resume: false,
+      maxZeroYieldPackages: 1,
+      checkLiveSources: true,
+    });
+    assert.equal(second.haltedReason, 'ZERO_YIELD_GUARD');
+    assert.equal(second.totals.zeroYieldPackages, 1);
+  });
+
   it('isAsciiTerminalAnimationDnt matches Breach Protocol dot-animations and ignores normal prose', () => {
     const terminalAnim = `//ROOT\n//ACCESSING ${'. '.repeat(30)}DONE`;
     const normalProse = `This Cooperation Agreement ${'. '.repeat(30)} signed below.`;

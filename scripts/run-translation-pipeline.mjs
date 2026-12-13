@@ -35,6 +35,7 @@ async function main() {
   let maxEntriesOverride = null;
   let resume = true;
   let skipAlreadyPatched = false;
+  let maxZeroYieldPackages = 5;
 
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -42,6 +43,16 @@ async function main() {
     else if (a === '--resume') resume = true;
     else if (a === '--no-resume') resume = false;
     else if (a === '--skip-already-patched') skipAlreadyPatched = true;
+    else if (a === '--no-zero-yield-guard') maxZeroYieldPackages = null;
+    else if (a === '--max-zero-yield-packages') {
+      if (i + 1 >= argv.length) throw new Error('Missing value for --max-zero-yield-packages');
+      maxZeroYieldPackages = parsePositiveIntFlag(argv[++i], '--max-zero-yield-packages');
+    } else if (a.startsWith('--max-zero-yield-packages=')) {
+      maxZeroYieldPackages = parsePositiveIntFlag(
+        a.slice('--max-zero-yield-packages='.length),
+        '--max-zero-yield-packages'
+      );
+    }
     else if (a === '--provider' && argv[i + 1]) provider = argv[++i];
     else if (a.startsWith('--provider=')) provider = a.slice('--provider='.length);
     else if (a === '--model' && argv[i + 1]) modelId = argv[++i];
@@ -89,6 +100,7 @@ async function main() {
     maxEntriesOverride,
     resume,
     skipAlreadyPatched,
+    maxZeroYieldPackages,
     checkLiveSources: true,
   });
 

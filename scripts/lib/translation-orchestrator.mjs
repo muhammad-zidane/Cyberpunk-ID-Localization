@@ -151,6 +151,7 @@ export async function runTranslationPipeline({
   maxEntriesOverride = null,
   resume = true,
   skipAlreadyPatched = false,
+  maxZeroYieldPackages = null,
   checkLiveSources = true,
   simulateCrashAfterPackages = null,
 } = {}) {
@@ -243,7 +244,14 @@ export async function runTranslationPipeline({
   );
   const stylePolicyHash = sha256Upper(canonicalStringify(glossaryStore.stylePolicies));
 
-  const supportedProviders = new Set(['mock', 'qwen', 'deepseek', 'gemini', 'openai_compatible']);
+  const supportedProviders = new Set([
+  'mock',
+  'qwen',
+  'deepseek',
+  'gemini',
+  'openai_compatible',
+  'tokenportal',
+]);
   if (!supportedProviders.has(provider) && !dryRun) {
     throw new Error(
       `Unsupported provider "${provider}". Allowed: mock, qwen, deepseek, gemini, openai_compatible`
@@ -407,6 +415,7 @@ export async function runTranslationPipeline({
   const completedPackages = new Map();
   const patchShardIds = new Map();
   const patchShardResolvedSlots = new Map();
+  const patchShardEmittedSlots = new Map();
   const RESOLVED_PATCH_STATUSES = new Set(['qa_passed', 'human_approved', 'keep_english']);
   const ensurePatchShardRecovered = (shardName, patchShardPath) => {
     if (patchShardIds.has(shardName)) {
@@ -424,19 +433,17 @@ export async function runTranslationPipeline({
     patchShardIds.set(shardName, idSet);
     return idSet;
   };
-  const getResolvedPatchSlots = (shardName) => {
-    if (patchShardResolvedSlots.has(shardName)) {
-      return patchShardResolvedSlots.get(shardName);
+  const getPatchShardRecords = (shardName) => {
+    if (patchShardIds.has(`${shardName}::records`)) {
+      return patchShardIds.get(`${shardName}::records`);
     }
     const patchShardPath = path.resolve(resolvedRoot, workDirs.patchesDir, shardName);
-    const slotMap = new Map();
+    let records = [];
     if (fs.existsSync(patchShardPath)) {
-      let records;
       if (!dryRun) {
         ensurePatchShardRecovered(shardName, patchShardPath);
         records = recoverJsonlLog(patchShardPath, { quarantineDir }).records;
       } else {
-        records = [];
         for (const line of fs.readFileSync(patchShardPath, 'utf8').split(/\r?\n/)) {
           if (!line.trim()) continue;
           try {
@@ -446,18 +453,44 @@ export async function runTranslationPipeline({
           }
         }
       }
-      for (const r of records) {
-        if (!RESOLVED_PATCH_STATUSES.has(r.status) || !r.expectedOldSha256) continue;
-        const k = `${r.entryKey}::${r.field}`;
-        let set = slotMap.get(k);
-        if (!set) {
-          set = new Set();
-          slotMap.set(k, set);
-        }
-        set.add(r.expectedOldSha256);
+    }
+    patchShardIds.set(`${shardName}::records`, records);
+    return records;
+  };
+  const getResolvedPatchSlots = (shardName) => {
+    if (patchShardResolvedSlots.has(shardName)) {
+      return patchShardResolvedSlots.get(shardName);
+    }
+    const slotMap = new Map();
+    for (const r of getPatchShardRecords(shardName)) {
+      if (!RESOLVED_PATCH_STATUSES.has(r.status) || !r.expectedOldSha256) continue;
+      const k = `${r.entryKey}::${r.field}`;
+      let set = slotMap.get(k);
+      if (!set) {
+        set = new Set();
+        slotMap.set(k, set);
       }
+      set.add(r.expectedOldSha256);
     }
     patchShardResolvedSlots.set(shardName, slotMap);
+    return slotMap;
+  };
+  const getEmittedPatchSlots = (shardName) => {
+    if (patchShardEmittedSlots.has(shardName)) {
+      return patchShardEmittedSlots.get(shardName);
+    }
+    const slotMap = new Map();
+    for (const r of getPatchShardRecords(shardName)) {
+      if (!r.expectedOldSha256) continue;
+      const k = `${r.entryKey}::${r.field}`;
+      let set = slotMap.get(k);
+      if (!set) {
+        set = new Set();
+        slotMap.set(k, set);
+      }
+      set.add(r.expectedOldSha256);
+    }
+    patchShardEmittedSlots.set(shardName, slotMap);
     return slotMap;
   };
   const isSlotAlreadyPatched = (shardName, entryKey, field, expectedOldSha256) =>
@@ -608,6 +641,7 @@ export async function runTranslationPipeline({
       },
       actualPatched: 0,
       actualReviewEnqueued: 0,
+      zeroYieldPackages: 0,
     },
     waveReconciliation: {
       totalBundlesStreamed: 0,
@@ -629,6 +663,7 @@ export async function runTranslationPipeline({
 
   let peakRss = process.memoryUsage().rss;
   let peakHeap = process.memoryUsage().heapUsed;
+  let consecutiveZeroYieldPackages = 0;
   const updateMem = () => {
     const m = process.memoryUsage();
     if (m.rss > peakRss) peakRss = m.rss;
@@ -706,6 +741,7 @@ export async function runTranslationPipeline({
     let prevOverlapTail = [];
     let emittedChunks = 0;
     for (let localIdx = 0; localIdx < chunks.length; localIdx++) {
+      if (summary.haltedReason) return emittedChunks;
       if (maxPackages !== null && summary.totals.packagesPlanned >= maxPackages) return emittedChunks;
 
       const cIdx = startChunkIdx + localIdx;
@@ -844,6 +880,8 @@ export async function runTranslationPipeline({
         if (completedPackages.get(packageId) === packageFingerprint) {
           summary.totals.packagesSkippedCheckpoint++;
         } else {
+          const patchedBefore = summary.totals.actualPatched;
+          const reviewBefore = summary.totals.actualReviewEnqueued;
           appendJsonlChecked(checkpointPath, {
             schemaVersion: '4b.1.0',
             runId,
@@ -1061,6 +1099,32 @@ export async function runTranslationPipeline({
           });
           completedPackages.set(packageId, packageFingerprint);
           summary.totals.packagesExecuted++;
+
+          const produced =
+            summary.totals.actualPatched - patchedBefore +
+            (summary.totals.actualReviewEnqueued - reviewBefore);
+          if (produced === 0) {
+            consecutiveZeroYieldPackages++;
+            summary.totals.zeroYieldPackages++;
+          } else {
+            consecutiveZeroYieldPackages = 0;
+          }
+          if (
+            maxZeroYieldPackages !== null &&
+            consecutiveZeroYieldPackages >= maxZeroYieldPackages &&
+            !summary.haltedReason
+          ) {
+            summary.haltedReason = 'ZERO_YIELD_GUARD';
+            summary.haltedDetail = `Halted after ${consecutiveZeroYieldPackages} consecutive packages with no new patch or review.`;
+            appendAuditEvent(auditPath, {
+              eventType: 'zero_yield_guard_halt',
+              runId,
+              detail: {
+                consecutiveZeroYieldPackages,
+                packagesExecuted: summary.totals.packagesExecuted,
+              },
+            });
+          }
         }
       }
 
@@ -1077,6 +1141,7 @@ export async function runTranslationPipeline({
 
   try {
     for (const shardName of shardFiles) {
+      if (summary.haltedReason) break;
       if (maxPackages !== null && summary.totals.packagesPlanned >= maxPackages) break;
 
       const shardPath = path.join(bundlesDir, shardName);
@@ -1086,6 +1151,7 @@ export async function runTranslationPipeline({
       const onscreenGroups = new Map();
 
       for await (const bundle of streamJsonlLines(shardPath)) {
+        if (summary.haltedReason) break;
         summary.totals.bundlesStreamed++;
         if (summary.totals.bundlesStreamed % 5000 === 0) updateMem();
 
@@ -1171,12 +1237,16 @@ export async function runTranslationPipeline({
           catSt.slots++;
 
           const expectedOldSha256 = sha256Upper(sourceText);
-          if (
-            skipAlreadyPatched &&
-            isSlotAlreadyPatched(shardName, bundle.entryKey, field, expectedOldSha256)
-          ) {
-            summary.totals.skippedAlreadyPatched++;
-            continue;
+          if (skipAlreadyPatched) {
+            // Emitted needs_human_review patches must also block re-planning: re-running
+            // them yields the same patchId, which is deduped to 0 patches (zero-yield loop).
+            const slotKey = `${bundle.entryKey}::${field}`;
+            const alreadyEmitted =
+              getEmittedPatchSlots(shardName).get(slotKey)?.has(expectedOldSha256) === true;
+            if (alreadyEmitted || isSlotAlreadyPatched(shardName, bundle.entryKey, field, expectedOldSha256)) {
+              summary.totals.skippedAlreadyPatched++;
+              continue;
+            }
           }
           const entryFingerprint = computeEntryFingerprint({
             entryKey: bundle.entryKey,
