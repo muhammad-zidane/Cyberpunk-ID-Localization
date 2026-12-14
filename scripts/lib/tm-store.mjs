@@ -17,8 +17,15 @@ export const SAFE_AUTO_REUSE_CATEGORIES = new Set([
   'onscreen_active',
 ]);
 
+// Counts newline-equivalent separators. Cyberpunk onscreen sources frequently
+// store literal backslash-n sequences (a real backslash char followed by "n")
+// instead of actual U+000A, and both forms are semantically identical in-game.
+// Counting both prevents false "newline count mismatch" hits on those entries.
 function countNewlines(s) {
-  return (String(s ?? '').match(/\n/g) ?? []).length;
+  const str = String(s ?? '');
+  const realNl = (str.match(/\n/g) ?? []).length;
+  const literalNl = (str.match(/\\n/g) ?? []).length;
+  return realNl + literalNl;
 }
 
 export function checkTier1TmIntegrity(sourceText, targetText) {
