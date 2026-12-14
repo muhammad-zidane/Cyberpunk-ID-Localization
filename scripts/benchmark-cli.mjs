@@ -236,6 +236,7 @@ async function main() {
         apiKeyEnvVar: provCfg.apiKeyEnvVar,
         anthropicVersion: provCfg.anthropicVersion ?? '2023-06-01',
         maxOutputTokens: provCfg.maxOutputTokens ?? 4096,
+        timeoutMs: provCfg.timeoutMs ?? 120000,
         supportsTemperature: provCfg.modelOverrides?.[modelId]?.supportsTemperature ?? true,
         extraRequestBody,
         promptCaching: isCached,

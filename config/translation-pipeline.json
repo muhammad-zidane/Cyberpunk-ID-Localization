@@ -58,10 +58,32 @@
       "secondaryKeyPrefixes": [
         "UI-"
       ]
+    },
+    "hud_skills": {
+      "shardFilter": "onscreen_active",
+      "secondaryKeyPrefixes": [
+        "Gameplay-RPG",
+        "Gameplay-InputHints",
+        "Gameplay-QuickHacks",
+        "Gameplay-StatusEffects",
+        "Gameplay-Devices",
+        "Gameplay-Gadgets",
+        "Gameplay-Crafting",
+        "Gameplay-Achievements",
+        "Gameplay-Misc",
+        "Gameplay-PhotoMode",
+        "Gameplay-Scanning",
+        "Gameplay-Locations",
+        "Gameplay-Housing",
+        "Gameplay-E3Specific",
+        "Gameplay-Tokens",
+        "Gameplay-Player",
+        "Gameplay-Cyberware"
+      ]
     }
   },
   "versions": {
-    "promptVersion": "4b.prompt.1.0",
+    "promptVersion": "4b.prompt.1.2-register",
     "qaPolicyVersion": "4b.qa.1.0",
     "groupingAlgorithmVersion": "4b.group.1.0",
     "schemaVersion": "4b.1.0"
@@ -304,6 +326,46 @@
           "maxConcurrency": 1
         },
         "notes": "NanoGPT unified OpenAI-compatible gateway (supports implicit/explicit prompt caching & OpenAI-compatible Batch API). Disabled by default; verify live model IDs & pricing via npm run smoke:nanogpt -- models."
+      },
+      "tokenportal": {
+        "priority": 7,
+        "enabled": true,
+        "autoFallback": false,
+        "requiresExplicitApproval": true,
+        "billingModel": "prepaid_subscription",
+        "protocol": "openai_compatible",
+        "baseUrl": "https://tokenportal.id/v1",
+        "apiKeyEnvVar": "TOKENPORTAL_API_KEY",
+        "defaultModel": "deepseek-v4-flash-unli",
+        "allowedModels": [
+          "deepseek-v4-flash-unli",
+          "deepseek-v4.1-flash-unli",
+          "glm-53-flash-unli",
+          "nemotron-3-super-unli",
+          "nemotron-lightning-unli",
+          "north-mini-code-unli",
+          "mercury-3",
+          "auto-unli"
+        ],
+        "modelOverrides": {
+          "deepseek-v4-flash-unli": {
+            "extraRequestBody": { "reasoning_effort": "none" }
+          },
+          "deepseek-v4.1-flash-unli": {
+            "extraRequestBody": { "reasoning_effort": "none" }
+          }
+        },
+        "maxOutputTokens": 4096,
+        "timeoutMs": 180000,
+        "promptCaching": false,
+        "freeTierQuota": {
+          "maxTotalTokens": 100000000,
+          "maxRequests": null,
+          "rpm": null,
+          "tpm": null,
+          "maxConcurrency": 2
+        },
+        "notes": "TokenPortal Unlimited (Rp10k/24h). OpenAI-compatible; requires response_format json_object support. Premium GPT/Claude/Kimi are PAYG-only, not included. FUP 25M tok/60m, 600M/day, 512k/request, 2 concurrent/model. Best Unli models were 91-94% available on 2026-12-12; keep retries/checkpoints. Verify model IDs and JSON support before production."
       }
     }
   },
