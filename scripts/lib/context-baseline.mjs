@@ -95,6 +95,7 @@ export async function checkContextBaselineFreshness({
   checkLiveSources = true,
 } = {}) {
   const issues = [];
+  const warnings = [];
   const reportsDir = path.resolve(projectRoot, cfg.workDirs.reports);
   const textCheck = await checkSourceBaselineOnly({
     cfg,
@@ -103,6 +104,9 @@ export async function checkContextBaselineFreshness({
   });
   for (const issue of textCheck.issues) {
     issues.push(issue);
+  }
+  for (const warning of textCheck.warnings ?? []) {
+    warnings.push(warning);
   }
 
   const reportPath = path.resolve(projectRoot, contextCfg.workDirs.contextBaselineReport);
@@ -165,6 +169,7 @@ export async function checkContextBaselineFreshness({
         const stat = fs.statSync(archivePath);
         const sha256 = await hashFileSha256Cached(archivePath, {
           cachePath: path.join(reportsDir, 'archive-hash-cache.json'),
+          warnings,
         });
         liveContextArchives[key] = {
           path: archivePath,
@@ -194,6 +199,7 @@ export async function checkContextBaselineFreshness({
     passed: issues.length === 0,
     status,
     issues,
+    warnings,
     textBaseline: textCheck.baseline,
     contextBaseline,
     liveContextArchives,

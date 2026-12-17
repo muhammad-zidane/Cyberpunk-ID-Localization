@@ -9,6 +9,10 @@ import {
   loadIncrementalJsonl,
 } from '../scripts/lib/translation-storage.mjs';
 import { loadTmStore, lookupTmMatch, recordTmEntry } from '../scripts/lib/tm-store.mjs';
+import {
+  hashFileSha256Cached,
+  isForcedFullHashVerify,
+} from '../scripts/lib/baseline-freshness.mjs';
 
 const VALID_SHA = 'A'.repeat(64);
 
@@ -150,4 +154,52 @@ test('TM store reloads from sidecar and serves lookups and new appends', () => {
   });
   assert.equal(hit2.hit, false);
   assert.equal(hit2.referenceHints.length, 1);
+});
+
+test('archive hash cache warns on stale entries and forceRehash bypasses metadata-only trust', async () => {
+  assert.equal(isForcedFullHashVerify({ FORCE_FULL_HASH_VERIFY: '1' }), true);
+  assert.equal(isForcedFullHashVerify({ FORCE_FULL_HASH_VERIFY: 'true' }), true);
+  assert.equal(isForcedFullHashVerify({}), false);
+
+  const dir = makeTempDir();
+  const filePath = path.join(dir, 'archive.bin');
+  const cachePath = path.join(dir, 'archive-hash-cache.json');
+  const fixedTime = new Date('2026-01-01T00:00:00.000Z');
+
+  fs.writeFileSync(filePath, 'AAAA');
+  fs.utimesSync(filePath, fixedTime, fixedTime);
+
+  const warnings1 = [];
+  const sha1 = await hashFileSha256Cached(filePath, { cachePath, warnings: warnings1, maxAgeDays: 7 });
+  assert.equal(warnings1.length, 0);
+  assert.equal(typeof sha1, 'string');
+
+  // Same-size content edit with preserved mtime: stat-keyed cache intentionally misses it.
+  fs.writeFileSync(filePath, 'BBBB');
+  fs.utimesSync(filePath, fixedTime, fixedTime);
+  const cached = await hashFileSha256Cached(filePath, { cachePath, warnings: [], maxAgeDays: 7 });
+  assert.equal(cached, sha1);
+
+  // Old verifiedAt emits a warning even on a cache hit.
+  const cacheDoc = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
+  const cacheKey = Object.keys(cacheDoc.entries)[0];
+  cacheDoc.entries[cacheKey].verifiedAt = '2000-01-01T00:00:00.000Z';
+  fs.writeFileSync(cachePath, JSON.stringify(cacheDoc), 'utf8');
+  const warnings2 = [];
+  const cachedOld = await hashFileSha256Cached(filePath, { cachePath, warnings: warnings2, maxAgeDays: 7 });
+  assert.equal(cachedOld, sha1);
+  assert.equal(warnings2.length, 1);
+  assert.match(warnings2[0], /last fully verified/);
+
+  // Force rehash reads the file again and refreshes verifiedAt.
+  const warnings3 = [];
+  const fresh = await hashFileSha256Cached(filePath, {
+    cachePath,
+    forceRehash: true,
+    warnings: warnings3,
+    maxAgeDays: 7,
+  });
+  assert.notEqual(fresh, sha1);
+  assert.equal(warnings3.length, 0);
+  assert.equal(await hashFileSha256Cached(filePath, { cachePath }), fresh);
 });

@@ -41,23 +41,64 @@ function writeHashCache(cachePath, cache) {
   }
 }
 
+export function isForcedFullHashVerify(env = process.env) {
+  const raw = String(env.FORCE_FULL_HASH_VERIFY ?? '').trim().toLowerCase();
+  return raw === '1' || raw === 'true' || raw === 'yes' || raw === 'on';
+}
+
+const DEFAULT_HASH_CACHE_MAX_AGE_DAYS = 7;
+
+function resolveMaxHashCacheAgeDays(explicit) {
+  const raw = explicit ?? process.env.HASH_CACHE_MAX_AGE_DAYS;
+  if (raw === null || raw === undefined || raw === '') return DEFAULT_HASH_CACHE_MAX_AGE_DAYS;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : DEFAULT_HASH_CACHE_MAX_AGE_DAYS;
+}
+
 /**
  * Content hash with a stat-keyed (path + size + mtimeMs) persistent cache.
  * Unchanged large archives reuse the previously verified SHA-256 instead of
  * being re-read from disk on every pipeline chunk; any size/mtime change
  * forces a fresh hash and therefore still fails closed on stale sources.
+ *
+ * Set `forceRehash` (or FORCE_FULL_HASH_VERIFY=1) to bypass cache hits for a
+ * full verification; `verifiedAt` records the last fresh hash time and old
+ * entries emit a warning when `warnings` is provided.
  */
-export async function hashFileSha256Cached(filePath, { cachePath = null } = {}) {
+export async function hashFileSha256Cached(
+  filePath,
+  { cachePath = null, forceRehash = false, warnings = null, maxAgeDays = null } = {}
+) {
   const stat = fs.statSync(filePath);
   const key = normalizeFsPath(filePath);
+  const force = forceRehash || isForcedFullHashVerify();
   const cache = readHashCache(cachePath);
   const hit = cache.entries[key];
   if (
+    !force &&
     hit &&
     hit.sizeBytes === stat.size &&
     hit.mtimeMs === stat.mtimeMs &&
     typeof hit.sha256 === 'string'
   ) {
+    if (Array.isArray(warnings)) {
+      const maxDays = resolveMaxHashCacheAgeDays(maxAgeDays);
+      if (maxDays > 0) {
+        const verifiedMs = typeof hit.verifiedAt === 'string' ? Date.parse(hit.verifiedAt) : NaN;
+        if (!Number.isFinite(verifiedMs)) {
+          warnings.push(
+            `Hash cache entry for ${filePath} has no verifiedAt timestamp; run a full verification (--rehash or delete ${cachePath}) to refresh it.`
+          );
+        } else {
+          const ageDays = (Date.now() - verifiedMs) / 86400000;
+          if (ageDays > maxDays) {
+            warnings.push(
+              `Hash cache entry for ${filePath} was last fully verified at ${hit.verifiedAt} (${ageDays.toFixed(1)} days ago, threshold ${maxDays}d); run with --rehash / FORCE_FULL_HASH_VERIFY=1 or delete ${cachePath} for a full verification.`
+            );
+          }
+        }
+      }
+    }
     return hit.sha256;
   }
   const sha256 = await hashFileSha256(filePath);
@@ -66,6 +107,7 @@ export async function hashFileSha256Cached(filePath, { cachePath = null } = {}) 
     sizeBytes: stat.size,
     mtimeMs: stat.mtimeMs,
     sha256,
+    verifiedAt: new Date().toISOString(),
   };
   writeHashCache(cachePath, cache);
   return sha256;
@@ -128,6 +170,7 @@ function readJsonChecked(filePath) {
  */
 export async function checkSourceBaselineOnly({ cfg, reportsDir, checkLiveSources = true }) {
   const issues = [];
+  const warnings = [];
   const requiredKeys = getRequiredArchiveKeys(cfg);
   const sourceHashesPath = path.join(reportsDir, 'source-hashes.json');
 
@@ -192,6 +235,7 @@ export async function checkSourceBaselineOnly({ cfg, reportsDir, checkLiveSource
           }
           const sha256 = await hashFileSha256Cached(archivePath, {
             cachePath: path.join(reportsDir, 'archive-hash-cache.json'),
+            warnings,
           });
           liveArchives[key] = { path: archivePath, sizeBytes: stat.size, sha256 };
 
@@ -228,6 +272,7 @@ export async function checkSourceBaselineOnly({ cfg, reportsDir, checkLiveSource
     status,
     checkedAt: new Date().toISOString(),
     issues,
+    warnings,
     baseline,
     liveArchives,
   };
@@ -245,6 +290,7 @@ export async function checkBaselineFreshness({
 }) {
   const baseCheck = await checkSourceBaselineOnly({ cfg, reportsDir, checkLiveSources });
   const issues = [...baseCheck.issues];
+  const warnings = [...(baseCheck.warnings ?? [])];
   const requiredKeys = getRequiredArchiveKeys(cfg);
   const extractionPath = path.join(reportsDir, 'sample-extraction.json');
 
@@ -352,5 +398,6 @@ export async function checkBaselineFreshness({
     baselineCapturedAt: baseCheck.baseline?.capturedAt ?? null,
     extractedAt: extraction?.extractedAt ?? null,
     issues,
+    warnings,
   };
 }

@@ -40,6 +40,7 @@ async function main() {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--dry-run') dryRun = true;
+    else if (a === '--rehash') process.env.FORCE_FULL_HASH_VERIFY = '1';
     else if (a === '--resume') resume = true;
     else if (a === '--no-resume') resume = false;
     else if (a === '--skip-already-patched') skipAlreadyPatched = true;

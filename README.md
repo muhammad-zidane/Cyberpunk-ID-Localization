@@ -112,7 +112,7 @@ All scripts are defined in [package.json](package.json) and operate strictly wit
 The translation chain spawns a fresh Node process per chunk. To avoid re-reading full append-only ledgers or re-hashing multi-GB game archives every chunk:
 
 - Append-only state files (TM ledger, checkpoints, review queue/decisions, quota ledger, audit log, patch shards) keep a gitignored gzip sidecar `<file>.jsonl.cache.gz` carrying derived state + verified byte offset; only newly appended tail lines are read on startup, with fail-closed fallback to a full scan if the sidecar is missing or mismatched. JSONL files remain the source of truth; deleting a sidecar only forces a rebuild.
-- Freshness checks cache verified archive SHA-256 digests in `work/reports/archive-hash-cache.json` keyed by path + size + `mtimeMs`. Any size/mtime change forces a fresh hash and still fails closed as `stale`; delete `work/reports/archive-hash-cache.json` to force a full rehash. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#12-incremental-state--freshness-caches-disk-io-optimization).
+- Freshness checks cache verified archive SHA-256 digests in `work/reports/archive-hash-cache.json` keyed by path + size + `mtimeMs` with a `verifiedAt` timestamp. Any size/mtime change forces a fresh hash and still fails closed as `stale`. Force a full rehash with `--rehash` (e.g., `npm run context:hash:verify -- --rehash`) or `FORCE_FULL_HASH_VERIFY=1`; cache hits older than `HASH_CACHE_MAX_AGE_DAYS` (default `7`) print a warning. Delete `work/reports/archive-hash-cache.json` to force a rebuild. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#12-incremental-state--freshness-caches-disk-io-optimization).
 
 ---
 

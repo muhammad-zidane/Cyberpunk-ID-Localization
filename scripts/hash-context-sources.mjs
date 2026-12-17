@@ -14,9 +14,10 @@ async function main() {
   const doCapture = args.has('--capture');
   const doVerify = args.has('--verify');
   const overwrite = args.has('--overwrite');
+  if (args.has('--rehash')) process.env.FORCE_FULL_HASH_VERIFY = '1';
 
   if (!doCapture && !doVerify) {
-    throw new Error('Specify --capture [--overwrite] or --verify');
+    throw new Error('Specify --capture [--overwrite] or --verify [--rehash]');
   }
 
   const cfg = loadPathsConfig({ requireGameRoot: true, projectRoot: PROJECT_ROOT });
@@ -49,6 +50,9 @@ async function main() {
       console.error(`  [${issue.status}] ${issue.code}: ${issue.message}`);
     }
     process.exit(1);
+  }
+  for (const w of res.warnings ?? []) {
+    console.error(`WARNING: ${w}`);
   }
   console.log(`Context baseline verification PASSED (status=${res.status}):`);
   for (const [k, info] of Object.entries(res.liveContextArchives)) {

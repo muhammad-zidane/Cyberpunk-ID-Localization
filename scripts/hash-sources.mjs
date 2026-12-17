@@ -76,10 +76,11 @@ async function main() {
   const modeCapture = args.has('--capture');
   const modeVerify = args.has('--verify');
   const modeFreshness = args.has('--check-freshness');
+  if (args.has('--rehash')) process.env.FORCE_FULL_HASH_VERIFY = '1';
 
   const selectedModes = [modeCapture, modeVerify, modeFreshness].filter(Boolean).length;
   if (selectedModes !== 1) {
-    console.error('Usage: node scripts/hash-sources.mjs --capture | --verify | --check-freshness');
+    console.error('Usage: node scripts/hash-sources.mjs --capture | --verify | --check-freshness [--rehash]');
     process.exit(2);
   }
 
@@ -109,6 +110,9 @@ async function main() {
     console.log(`Baseline freshness check: ${res.passed ? 'PASSED' : 'FAILED'} (status=${res.status})`);
     for (const issue of res.issues) {
       console.error(`  [${issue.status}] ${issue.code}: ${issue.message}`);
+    }
+    for (const w of res.warnings ?? []) {
+      console.error(`WARNING: ${w}`);
     }
     if (!res.passed) process.exit(1);
     return;
