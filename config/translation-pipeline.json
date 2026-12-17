@@ -83,7 +83,7 @@
     }
   },
   "versions": {
-    "promptVersion": "4b.prompt.1.2-register",
+    "promptVersion": "4b.prompt.1.3-register",
     "qaPolicyVersion": "4b.qa.1.0",
     "groupingAlgorithmVersion": "4b.group.1.0",
     "schemaVersion": "4b.1.0"
@@ -336,10 +336,11 @@
         "protocol": "openai_compatible",
         "baseUrl": "https://tokenportal.id/v1",
         "apiKeyEnvVar": "TOKENPORTAL_API_KEY",
-        "defaultModel": "deepseek-v4-flash-unli",
+        "defaultModel": "mercury-3",
         "allowedModels": [
           "deepseek-v4-flash-unli",
           "deepseek-v4.1-flash-unli",
+          "mimo-v26-flash-unli",
           "glm-53-flash-unli",
           "nemotron-3-super-unli",
           "nemotron-lightning-unli",
@@ -359,7 +360,7 @@
         "timeoutMs": 180000,
         "promptCaching": false,
         "freeTierQuota": {
-          "maxTotalTokens": 100000000,
+          "maxTotalTokens": 300000000,
           "maxRequests": null,
           "rpm": null,
           "tpm": null,

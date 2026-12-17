@@ -320,7 +320,7 @@ export const OUTPUT_SCHEMA_TEMPLATE = Object.freeze({
 });
 
 export const STATIC_TRANSLATION_INSTRUCTIONS = Object.freeze([
-  'Translate Cyberpunk 2077 localization items from en-us to id-id.',
+  'Translate the following localization items from en-us to id-id.',
   'Return ONLY valid JSON matching outputSchema. Preserve ALL <Rich>, </>, <Input>, <Image>, {...}, [stage cue], and newline counts verbatim. For <kiroshi l="..." o="..." t="..." b="..." a="..."/>, keep l and o verbatim and ALWAYS translate t (plus non-empty b/a) into Indonesian. For <mothertongue l="..." m="..." b="..." a="..."/>, keep l and m verbatim and ALWAYS translate non-empty b/a into Indonesian.',
   'Style (Hybrid Natural): (1) Anti-calque: translate pragmatic meaning/intent, not literal English structure; (2) Keep register consistent within a dialogue per character and context; (3) Localize interjections/vocalizations by sound, function, and context instead of keeping English spelling by default; (4) Preserve meaningful punctuation including Unicode ellipsis (\u2026 U+2026) without unnecessary normalization; (5) Gender neutrality: when playerGenderTarget is "both" or there is no separate maleVariant, NEVER use gendered honorifics ("Bapak"/"Ibu"/"Mas"/"Mbak") for the player; use gender-neutral "Anda"/"kamu"/"lo" matching register.',
   'Register consistency (critical): Use matchedCharacterProfiles plus context.speakerActorName/addresseeActorName to choose ONE register per speaker for the whole batch. Follow the profile\'s register, addressingStyleNotes, situationalRegisters, and relationshipOverrides when present; they override generic defaults. Do not mix formal pronouns (saya/Anda) with street slang (gue/lo) in the same speaker unless the profile explicitly allows code-switching. Street/close characters default to casual aku/kamu or gue/lo; corporate/official characters default to formal-pragmatic saya/Anda. Do not upgrade casual dialogue to formal Indonesian, and do not downgrade formal dialogue to slang.',
@@ -335,6 +335,16 @@ export const STATIC_TRANSLATION_INSTRUCTIONS = Object.freeze([
  * Builds a deterministic, byte-identical static system prompt per registerPolicy
  * (and optional staticGlossaryBlock) for prompt caching.
  */
+let promptNonceCounter = 0;
+
+// TokenPortal caches by prompt text across models; a per-call nonce avoids replaying stale errors.
+function buildPromptNonceLine() {
+  if (process.env.TRANSLATION_PROMPT_NONCE !== '1') return null;
+  promptNonceCounter += 1;
+  const id = process.env.TRANSLATION_PROMPT_NONCE_ID ?? String(process.pid);
+  return `Prompt cache-bust: ${id}-${Date.now()}-${promptNonceCounter}`;
+}
+
 export function buildStaticSystemPrompt({
   registerPolicy = 'Bahasa Indonesia natural',
   staticGlossaryBlock = null,
@@ -347,6 +357,8 @@ export function buildStaticSystemPrompt({
   if (typeof staticGlossaryBlock === 'string' && staticGlossaryBlock.length > 0) {
     lines.push(`Static glossary/DNT reference:\n${staticGlossaryBlock}`);
   }
+  const nonceLine = buildPromptNonceLine();
+  if (nonceLine) lines.push(nonceLine);
   return lines.join('\n');
 }
 
@@ -382,7 +394,10 @@ export function buildLegacyCombinedPrompt(requestEnvelope) {
     items: requestEnvelope?.items ?? [],
     outputSchema: OUTPUT_SCHEMA_TEMPLATE,
   };
-  return [...STATIC_TRANSLATION_INSTRUCTIONS, JSON.stringify(payload)].join('\n');
+  const lines = [...STATIC_TRANSLATION_INSTRUCTIONS, JSON.stringify(payload)];
+  const nonceLine = buildPromptNonceLine();
+  if (nonceLine) lines.push(nonceLine);
+  return lines.join('\n');
 }
 
 /**
