@@ -27,7 +27,7 @@ dan memutuskan kapan fase berhenti.
 ```bash
 node scripts/run-translation-pipeline.mjs \
   --provider=tokenportal \
-  --model=deepseek-v4-flash-unli \
+  --model=mercury-3 \
   --skip-already-patched \
   --max-entries 15 \
   --max-packages 25 \
@@ -136,7 +136,7 @@ Field minimum setelah satu chunk:
 - `totals.skippedAlreadyPatched`
 - `totals.zeroYieldPackages`
 - `haltedReason`, `haltedDetail`
-- `quotaSummary["tokenportal::deepseek-v4-flash-unli"].remainingTokens`
+- `quotaSummary["tokenportal::mercury-3"].remainingTokens`
 - `waveReconciliation.reconciliationPassed`
 
 Jangan menyalin isi `items`, `sourceText`, atau `translation` ke chat. Untuk audit,
@@ -202,7 +202,7 @@ yang dicetak.
   provider.
 - FUP provider: 25M token/60 menit, 600M token/hari, 2 concurrent per model.
 - `maxOutputTokens: 4096`, `timeoutMs: 180000`.
-- Model default operasional: `deepseek-v4-flash-unli` dengan `reasoning_effort: none`.
+- Model default operasional: `mercury-3` (batch utama 3 entri, recovery 1 entri).
 - Jangan mengaktifkan paid fallback. Kebijakan proyek: `allowPaidFallback: false`,
   `autoFallback: false`.
 
