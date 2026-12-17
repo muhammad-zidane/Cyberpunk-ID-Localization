@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 
 export class CorruptedJsonlMidFileError extends Error {
   constructor(message, { filePath, lineNumber }) {
@@ -56,6 +57,19 @@ export function writeTextAtomic(filePath, content) {
 
 export function writeJsonAtomic(filePath, data) {
   writeTextAtomic(filePath, JSON.stringify(data, null, 2) + '\n');
+}
+
+function writeBufferAtomic(filePath, buffer) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const tmpPath = `${filePath}.tmp.${process.pid}.${crypto.randomBytes(4).toString('hex')}`;
+  const fd = fs.openSync(tmpPath, 'w');
+  try {
+    fs.writeFileSync(fd, buffer);
+    fs.fsyncSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+  fs.renameSync(tmpPath, filePath);
 }
 
 export function computeRecordSha256(record) {
@@ -235,4 +249,242 @@ export function appendAuditEvent(auditPath, event) {
     timestamp: new Date().toISOString(),
     ...event,
   });
+}
+
+function parseCheckedLineBuffer(lineBuf) {
+  let parsed = null;
+  let valid = false;
+  if (lineBuf.length > 0) {
+    const text = lineBuf.toString('utf8');
+    if (text.trim().length > 0) {
+      try {
+        parsed = JSON.parse(text);
+        if (parsed && typeof parsed === 'object' && typeof parsed.recordSha256 === 'string') {
+          const expected = computeRecordSha256(parsed);
+          valid = parsed.recordSha256.toUpperCase() === expected;
+        }
+      } catch {
+        valid = false;
+      }
+    }
+  }
+  return { valid, parsed };
+}
+
+function sha256HexBuffer(buf) {
+  return crypto.createHash('sha256').update(buf).digest('hex');
+}
+
+function readFileRange(filePath, start, length) {
+  const buf = Buffer.allocUnsafe(length);
+  const fd = fs.openSync(filePath, 'r');
+  try {
+    let got = 0;
+    while (got < length) {
+      const n = fs.readSync(fd, buf, got, length - got, start + got);
+      if (n <= 0) break;
+      got += n;
+    }
+    if (got !== length) throw new Error(`Short read at ${filePath}:${start}+${length}`);
+    return buf;
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+function verifySidecarBoundary(filePath, offset, tailLen, tailSha256) {
+  if (offset === 0) return true;
+  if (!Number.isInteger(tailLen) || tailLen <= 0 || tailLen > offset) return false;
+  if (typeof tailSha256 !== 'string') return false;
+  try {
+    const raw = readFileRange(filePath, offset - tailLen, tailLen);
+    return sha256HexBuffer(raw) === tailSha256;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Incrementally loads an append-only checked JSONL file using a compressed sidecar
+ * cache that stores the derived state plus the byte offset / tail-line hash it
+ * reflects. On startup only bytes appended since the last sidecar are read and
+ * validated; a missing/mismatched sidecar falls back to a full fail-closed scan.
+ */
+export function loadIncrementalJsonl({
+  filePath,
+  sidecarPath = `${filePath}.cache.gz`,
+  quarantineDir = null,
+  initState = () => null,
+  applyRecord = () => {},
+  serializeState = (s) => s,
+  deserializeState = (s) => s,
+  validateRecord = null,
+}) {
+  const emptyResult = () => ({
+    state: initState(),
+    recoveredTornTrailingLine: false,
+    quarantinePath: null,
+    cacheUsed: false,
+  });
+
+  if (!fs.existsSync(filePath)) {
+    try {
+      if (fs.existsSync(sidecarPath)) fs.unlinkSync(sidecarPath);
+    } catch {
+      // best effort
+    }
+    return emptyResult();
+  }
+
+  const fileSize = fs.statSync(filePath).size;
+
+  const processRange = (state, buf, baseFileOffset, startLineCount, fallbackTail) => {
+    let pos = 0;
+    let lineNo = startLineCount;
+    let validRel = 0;
+    let lastTail = fallbackTail?.raw ?? Buffer.alloc(0);
+    let torn = false;
+    let quarantinePath = null;
+
+    while (pos < buf.length) {
+      const nl = buf.indexOf(0x0a, pos);
+      const hasNl = nl !== -1;
+      const lineEnd = hasNl ? nl : buf.length;
+      const lineBytesLen = (hasNl ? nl + 1 : buf.length) - pos;
+      let contentEnd = lineEnd;
+      if (contentEnd > pos && buf[contentEnd - 1] === 0x0d) contentEnd--;
+
+      const lineBuf = buf.subarray(pos, contentEnd);
+      const { valid, parsed } = parseCheckedLineBuffer(lineBuf);
+
+      if (valid) {
+        if (validateRecord) validateRecord(parsed);
+        applyRecord(state, parsed, {
+          offset: baseFileOffset + pos,
+          length: lineBytesLen,
+        });
+        lineNo++;
+        validRel = pos + lineBytesLen;
+        lastTail = buf.subarray(pos, pos + lineBytesLen);
+        pos += lineBytesLen;
+        continue;
+      }
+
+      const isFinalLine = !hasNl || nl + 1 === buf.length;
+      if (!isFinalLine) {
+        throw new CorruptedJsonlMidFileError(
+          `Corrupted JSONL record in middle of ${filePath} at line ${lineNo + 1} (fail-closed; manual recovery required).`,
+          { filePath, lineNumber: lineNo + 1 }
+        );
+      }
+
+      // Trailing final line is torn/corrupted -> quarantine & truncate to last valid line
+      torn = true;
+      const text = lineBuf.toString('utf8');
+      if (quarantineDir) {
+        fs.mkdirSync(quarantineDir, { recursive: true });
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+        quarantinePath = path.join(quarantineDir, `${path.basename(filePath)}.torn.${stamp}.txt`);
+        writeTextAtomic(quarantinePath, text + '\n');
+      }
+      const absValidEnd = baseFileOffset + validRel;
+      try {
+        fs.truncateSync(filePath, absValidEnd);
+      } catch {
+        // fall through; file remains with torn tail and will be re-handled next run
+      }
+      break;
+    }
+
+    return {
+      validByteCount: validRel,
+      lineCount: lineNo,
+      tailRaw: lastTail,
+      torn,
+      quarantinePath,
+      endedCleanly: !torn,
+    };
+  };
+
+  const saveSidecar = (state, offset, lineCount, tailRaw) => {
+    try {
+      const payload = {
+        v: 1,
+        offset,
+        lineCount,
+        tailLen: tailRaw.length,
+        tailSha256: tailRaw.length > 0 ? sha256HexBuffer(tailRaw) : null,
+        state: serializeState(state),
+      };
+      writeBufferAtomic(sidecarPath, zlib.gzipSync(Buffer.from(JSON.stringify(payload), 'utf8')));
+    } catch {
+      // best effort; next run falls back to full scan
+    }
+  };
+
+  let sidecar = null;
+  if (fs.existsSync(sidecarPath)) {
+    try {
+      const decoded = JSON.parse(zlib.gunzipSync(fs.readFileSync(sidecarPath)).toString('utf8'));
+      if (
+        decoded &&
+        decoded.v === 1 &&
+        Number.isInteger(decoded.offset) &&
+        decoded.offset >= 0 &&
+        decoded.offset <= fileSize &&
+        Number.isInteger(decoded.lineCount) &&
+        decoded.lineCount >= 0
+      ) {
+        sidecar = decoded;
+      }
+    } catch {
+      sidecar = null;
+    }
+  }
+
+  if (sidecar && verifySidecarBoundary(filePath, sidecar.offset, sidecar.tailLen, sidecar.tailSha256)) {
+    const state = deserializeState(sidecar.state);
+    const previousTail =
+      sidecar.tailLen > 0
+        ? {
+            raw: readFileRange(filePath, sidecar.offset - sidecar.tailLen, sidecar.tailLen),
+          }
+        : null;
+    let newOffset = sidecar.offset;
+    let newLineCount = sidecar.lineCount;
+    let lastTail = previousTail?.raw ?? Buffer.alloc(0);
+    let torn = false;
+    let quarantinePath = null;
+
+    if (fileSize > sidecar.offset) {
+      const tailBuf = readFileRange(filePath, sidecar.offset, fileSize - sidecar.offset);
+      const res = processRange(state, tailBuf, sidecar.offset, sidecar.lineCount, previousTail);
+      newOffset = sidecar.offset + res.validByteCount;
+      newLineCount = res.lineCount;
+      lastTail = res.tailRaw;
+      torn = res.torn;
+      quarantinePath = res.quarantinePath;
+      saveSidecar(state, newOffset, newLineCount, lastTail);
+    }
+
+    return {
+      state,
+      recoveredTornTrailingLine: torn,
+      quarantinePath,
+      cacheUsed: true,
+    };
+  }
+
+  // Full fail-closed scan
+  const state = initState();
+  const buf = fs.readFileSync(filePath);
+  const res = processRange(state, buf, 0, 0, null);
+  const newOffset = res.torn ? res.validByteCount : buf.length;
+  saveSidecar(state, newOffset, res.lineCount, res.tailRaw);
+  return {
+    state,
+    recoveredTornTrailingLine: res.torn,
+    quarantinePath: res.quarantinePath,
+    cacheUsed: false,
+  };
 }

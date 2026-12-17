@@ -3,7 +3,7 @@ import path from 'node:path';
 import { validateAgainstSchema } from './schema-validator.mjs';
 import {
   appendJsonlChecked,
-  recoverJsonlLog,
+  loadIncrementalJsonl,
   sha256Upper,
   appendAuditEvent,
   writeJsonAtomic,
@@ -25,23 +25,37 @@ export function shouldSampleForP3(entryKey, category, p3SamplingRates = { defaul
 }
 
 export function loadReviewQueue({ queuePath, decisionsPath, quarantineDir = null, reviewSchema = null } = {}) {
-  const qRecov = recoverJsonlLog(queuePath, { quarantineDir });
-  const dRecov = recoverJsonlLog(decisionsPath, { quarantineDir });
-  if (reviewSchema) {
-    for (const item of qRecov.records) {
-      const val = validateAgainstSchema(reviewSchema, item);
-      if (!val.passed) throw new Error(`Invalid review item ${item.reviewId}: ${val.errors.join('; ')}`);
-    }
-  }
-  const decisionByReviewId = new Map();
-  for (const d of dRecov.records) {
-    decisionByReviewId.set(d.reviewId, d);
-  }
+  const qRes = loadIncrementalJsonl({
+    filePath: queuePath,
+    sidecarPath: `${queuePath}.cache.gz`,
+    quarantineDir,
+    initState: () => [],
+    applyRecord: (items, item) => {
+      if (reviewSchema) {
+        const val = validateAgainstSchema(reviewSchema, item);
+        if (!val.passed) throw new Error(`Invalid review item ${item.reviewId}: ${val.errors.join('; ')}`);
+      }
+      items.push(item);
+    },
+    serializeState: (items) => items,
+    deserializeState: (raw) => (Array.isArray(raw) ? raw : []),
+  });
+  const dRes = loadIncrementalJsonl({
+    filePath: decisionsPath,
+    sidecarPath: `${decisionsPath}.cache.gz`,
+    quarantineDir,
+    initState: () => new Map(),
+    applyRecord: (decisionByReviewId, d) => {
+      decisionByReviewId.set(d.reviewId, d);
+    },
+    serializeState: (m) => [...m.entries()],
+    deserializeState: (raw) => new Map(raw ?? []),
+  });
   return {
     queuePath,
     decisionsPath,
-    items: qRecov.records,
-    decisionByReviewId,
+    items: qRes.state,
+    decisionByReviewId: dRes.state,
   };
 }
 

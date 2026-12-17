@@ -16,6 +16,61 @@ export function hashFileSha256(filePath) {
   });
 }
 
+function readHashCache(cachePath) {
+  if (!cachePath || !fs.existsSync(cachePath)) return { v: 1, entries: {} };
+  try {
+    const parsed = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
+    if (parsed && parsed.v === 1 && parsed.entries && typeof parsed.entries === 'object') {
+      return parsed;
+    }
+  } catch {
+    // corrupt cache -> rebuild
+  }
+  return { v: 1, entries: {} };
+}
+
+function writeHashCache(cachePath, cache) {
+  if (!cachePath) return;
+  try {
+    fs.mkdirSync(path.dirname(cachePath), { recursive: true });
+    const tmpPath = `${cachePath}.tmp.${process.pid}.${crypto.randomBytes(4).toString('hex')}`;
+    fs.writeFileSync(tmpPath, JSON.stringify(cache, null, 2) + '\n', 'utf8');
+    fs.renameSync(tmpPath, cachePath);
+  } catch {
+    // best effort; next check recomputes
+  }
+}
+
+/**
+ * Content hash with a stat-keyed (path + size + mtimeMs) persistent cache.
+ * Unchanged large archives reuse the previously verified SHA-256 instead of
+ * being re-read from disk on every pipeline chunk; any size/mtime change
+ * forces a fresh hash and therefore still fails closed on stale sources.
+ */
+export async function hashFileSha256Cached(filePath, { cachePath = null } = {}) {
+  const stat = fs.statSync(filePath);
+  const key = normalizeFsPath(filePath);
+  const cache = readHashCache(cachePath);
+  const hit = cache.entries[key];
+  if (
+    hit &&
+    hit.sizeBytes === stat.size &&
+    hit.mtimeMs === stat.mtimeMs &&
+    typeof hit.sha256 === 'string'
+  ) {
+    return hit.sha256;
+  }
+  const sha256 = await hashFileSha256(filePath);
+  cache.entries[key] = {
+    path: filePath,
+    sizeBytes: stat.size,
+    mtimeMs: stat.mtimeMs,
+    sha256,
+  };
+  writeHashCache(cachePath, cache);
+  return sha256;
+}
+
 export function getRequiredArchiveKeys(cfg) {
   const keys = new Set();
   for (const sample of cfg?.sampleFiles ?? []) {
@@ -135,7 +190,9 @@ export async function checkSourceBaselineOnly({ cfg, reportsDir, checkLiveSource
             });
             continue;
           }
-          const sha256 = await hashFileSha256(archivePath);
+          const sha256 = await hashFileSha256Cached(archivePath, {
+            cachePath: path.join(reportsDir, 'archive-hash-cache.json'),
+          });
           liveArchives[key] = { path: archivePath, sizeBytes: stat.size, sha256 };
 
           const baseInfo = baseline?.archives?.[key];

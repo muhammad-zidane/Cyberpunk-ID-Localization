@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { PROJECT_ROOT } from './load-config.mjs';
-import { hashFileSha256, checkSourceBaselineOnly } from './baseline-freshness.mjs';
+import { hashFileSha256, hashFileSha256Cached, checkSourceBaselineOnly } from './baseline-freshness.mjs';
 
 export function loadContextSourcesConfig(cfg, projectRoot = PROJECT_ROOT) {
   const cfgPath = path.join(projectRoot, 'config', 'context-sources.json');
@@ -163,7 +163,9 @@ export async function checkContextBaselineFreshness({
           continue;
         }
         const stat = fs.statSync(archivePath);
-        const sha256 = await hashFileSha256(archivePath);
+        const sha256 = await hashFileSha256Cached(archivePath, {
+          cachePath: path.join(reportsDir, 'archive-hash-cache.json'),
+        });
         liveContextArchives[key] = {
           path: archivePath,
           sizeBytes: stat.size,

@@ -1,5 +1,4 @@
-import fs from 'node:fs';
-import { appendJsonlChecked, recoverJsonlLog } from './translation-storage.mjs';
+import { appendJsonlChecked, loadIncrementalJsonl } from './translation-storage.mjs';
 
 export class QuotaExhaustedError extends Error {
   constructor(message, { providerId, modelId, usage, limits } = {}) {
@@ -44,26 +43,34 @@ export class UsageQuotaGuard {
     this.inFlight = new Map();
     this.inFlightReservedTokens = new Map();
 
-    if (this.ledgerPath && fs.existsSync(this.ledgerPath)) {
-      const recov = recoverJsonlLog(this.ledgerPath, { quarantineDir });
-      for (const r of recov.records) {
-        const key = `${r.providerId}::${r.modelId}`;
-        const cur = this.totals.get(key) ?? {
-          requestsUsed: 0,
-          promptTokensUsed: 0,
-          completionTokensUsed: 0,
-          totalTokensUsed: 0,
-          cachedInputTokensUsed: 0,
-          cacheCreationTokensUsed: 0,
-        };
-        cur.requestsUsed += r.requests ?? 1;
-        cur.promptTokensUsed += r.promptTokens ?? 0;
-        cur.completionTokensUsed += r.completionTokens ?? 0;
-        cur.totalTokensUsed += r.totalTokens ?? 0;
-        cur.cachedInputTokensUsed += r.cachedInputTokens ?? 0;
-        cur.cacheCreationTokensUsed += r.cacheCreationTokens ?? 0;
-        this.totals.set(key, cur);
-      }
+    if (this.ledgerPath) {
+      const res = loadIncrementalJsonl({
+        filePath: this.ledgerPath,
+        sidecarPath: `${this.ledgerPath}.cache.gz`,
+        quarantineDir,
+        initState: () => new Map(),
+        applyRecord: (totals, r) => {
+          const key = `${r.providerId}::${r.modelId}`;
+          const cur = totals.get(key) ?? {
+            requestsUsed: 0,
+            promptTokensUsed: 0,
+            completionTokensUsed: 0,
+            totalTokensUsed: 0,
+            cachedInputTokensUsed: 0,
+            cacheCreationTokensUsed: 0,
+          };
+          cur.requestsUsed += r.requests ?? 1;
+          cur.promptTokensUsed += r.promptTokens ?? 0;
+          cur.completionTokensUsed += r.completionTokens ?? 0;
+          cur.totalTokensUsed += r.totalTokens ?? 0;
+          cur.cachedInputTokensUsed += r.cachedInputTokens ?? 0;
+          cur.cacheCreationTokensUsed += r.cacheCreationTokens ?? 0;
+          totals.set(key, cur);
+        },
+        serializeState: (m) => [...m.entries()],
+        deserializeState: (raw) => new Map(raw ?? []),
+      });
+      this.totals = res.state;
     }
   }
 

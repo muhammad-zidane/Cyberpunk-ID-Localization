@@ -1,9 +1,10 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { validateAgainstSchema } from './schema-validator.mjs';
 import { validateFormattingTokens } from './validation-rules.mjs';
 import {
   appendJsonlChecked,
-  recoverJsonlLog,
+  loadIncrementalJsonl,
   sha256Upper,
   writeJsonAtomic,
 } from './translation-storage.mjs';
@@ -69,21 +70,160 @@ export function createTmStoreIndex(records = []) {
   };
 }
 
-export function loadTmStore({ ledgerPath, quarantineDir = null, tmSchema = null } = {}) {
-  const recov = recoverJsonlLog(ledgerPath, { quarantineDir });
-  if (tmSchema) {
-    for (const r of recov.records) {
-      const val = validateAgainstSchema(tmSchema, r);
-      if (!val.passed) {
-        throw new Error(`Invalid TM record ${r.tmId}: ${val.errors.join('; ')}`);
-      }
-    }
+function createTmState() {
+  return {
+    byEntry: new Map(),
+    bySource: new Map(),
+    order: [],
+    count: 0,
+  };
+}
+
+function tmRecordKeys(rec) {
+  const field = rec.field ?? 'femaleVariant';
+  return {
+    ekKey: `${rec.entryKey}::${field}`,
+    srcKey: `${rec.exactSourceSha256}::${rec.category}::${field}`,
+  };
+}
+
+function addTmRecordOffset(state, rec, offset, length) {
+  const { ekKey, srcKey } = tmRecordKeys(rec);
+  let ekArr = state.byEntry.get(ekKey);
+  if (!ekArr) {
+    ekArr = [];
+    state.byEntry.set(ekKey, ekArr);
   }
+  ekArr.push(offset, length);
+  let srcArr = state.bySource.get(srcKey);
+  if (!srcArr) {
+    srcArr = [];
+    state.bySource.set(srcKey, srcArr);
+  }
+  srcArr.push(offset, length);
+  state.order.push(offset, length);
+  state.count++;
+}
+
+function serializeTmState(state) {
+  return {
+    count: state.count,
+    byEntry: [...state.byEntry.entries()],
+    bySource: [...state.bySource.entries()],
+    order: state.order,
+  };
+}
+
+function deserializeTmState(raw) {
+  const state = createTmState();
+  state.count = raw?.count ?? 0;
+  for (const [k, arr] of raw?.byEntry ?? []) state.byEntry.set(k, arr);
+  for (const [k, arr] of raw?.bySource ?? []) state.bySource.set(k, arr);
+  state.order = raw?.order ?? [];
+  return state;
+}
+
+function createOffsetRecordReader(ledgerPath) {
+  let fd = null;
+  const cache = new Map();
+  return {
+    read(offset, length) {
+      const key = `${offset}:${length}`;
+      if (cache.has(key)) return cache.get(key);
+      if (fd === null) fd = fs.openSync(ledgerPath, 'r');
+      const buf = Buffer.allocUnsafe(length);
+      let got = 0;
+      while (got < length) {
+        const n = fs.readSync(fd, buf, got, length - got, offset + got);
+        if (n <= 0) throw new Error(`Short read in TM ledger at offset ${offset}`);
+        got += n;
+      }
+      const rec = JSON.parse(buf.toString('utf8'));
+      cache.set(key, rec);
+      return rec;
+    },
+  };
+}
+
+function createLazyRecordsMap(stateMap, reader) {
+  const keyCache = new Map();
+  return {
+    get(key) {
+      const flat = stateMap.get(key);
+      if (!flat) return undefined;
+      let cached = keyCache.get(key);
+      if (!cached || cached.len !== flat.length) {
+        const arr = [];
+        for (let i = 0; i < flat.length; i += 2) {
+          arr.push(reader.read(flat[i], flat[i + 1]));
+        }
+        cached = { len: flat.length, arr };
+        keyCache.set(key, cached);
+      }
+      return cached.arr;
+    },
+    has(key) {
+      return stateMap.has(key);
+    },
+    get size() {
+      return stateMap.size;
+    },
+    *keys() {
+      yield* stateMap.keys();
+    },
+    *entries() {
+      for (const key of stateMap.keys()) yield [key, this.get(key)];
+    },
+    [Symbol.iterator]() {
+      return this.entries();
+    },
+  };
+}
+
+function materializeTmRecords(state, reader) {
+  const records = [];
+  for (let i = 0; i < state.order.length; i += 2) {
+    records.push(reader.read(state.order[i], state.order[i + 1]));
+  }
+  return records;
+}
+
+export function loadTmStore({ ledgerPath, quarantineDir = null, tmSchema = null, sidecarPath = null } = {}) {
+  const res = loadIncrementalJsonl({
+    filePath: ledgerPath,
+    sidecarPath: sidecarPath ?? `${ledgerPath}.cache.gz`,
+    quarantineDir,
+    initState: createTmState,
+    applyRecord: (state, rec, meta) => addTmRecordOffset(state, rec, meta.offset, meta.length),
+    serializeState: serializeTmState,
+    deserializeState: deserializeTmState,
+    validateRecord: tmSchema
+      ? (r) => {
+          const val = validateAgainstSchema(tmSchema, r);
+          if (!val.passed) {
+            throw new Error(`Invalid TM record ${r.tmId}: ${val.errors.join('; ')}`);
+          }
+        }
+      : null,
+  });
+  const tmState = res.state;
+  const reader = createOffsetRecordReader(ledgerPath);
+  const index = {
+    byEntryKeyField: createLazyRecordsMap(tmState.byEntry, reader),
+    bySourceShaCategoryField: createLazyRecordsMap(tmState.bySource, reader),
+    get count() {
+      return tmState.count;
+    },
+    get records() {
+      return materializeTmRecords(tmState, reader);
+    },
+  };
   return {
     ledgerPath,
-    recoveredTornTrailingLine: recov.recoveredTornTrailingLine,
-    quarantinePath: recov.quarantinePath,
-    index: createTmStoreIndex(recov.records),
+    recoveredTornTrailingLine: res.recoveredTornTrailingLine,
+    quarantinePath: res.quarantinePath,
+    index,
+    _tmState: tmState,
   };
 }
 
@@ -95,7 +235,9 @@ export function recordTmEntry({ store, tmSchema, entry }) {
 
   const record = {
     schemaVersion: '4b.1.0',
-    tmId: entry.tmId ?? `tm_${sha256Upper(`${entry.entryKey}|${entry.field}|${Date.now()}|${store.index.records.length}`).slice(0, 16)}`,
+    tmId:
+      entry.tmId ??
+      `tm_${sha256Upper(`${entry.entryKey}|${entry.field}|${Date.now()}|${store._tmState ? store._tmState.count : store.index.records.length}`).slice(0, 16)}`,
     entryKey: entry.entryKey,
     field: entry.field ?? 'femaleVariant',
     exactSourceSha256: sha256Upper(entry.sourceText),
@@ -127,16 +269,22 @@ export function recordTmEntry({ store, tmSchema, entry }) {
   }
 
   const persisted = appendJsonlChecked(store.ledgerPath, record);
-  store.index.records.push(persisted);
-  const ekKey = `${persisted.entryKey}::${persisted.field}`;
-  if (!store.index.byEntryKeyField.has(ekKey)) store.index.byEntryKeyField.set(ekKey, []);
-  store.index.byEntryKeyField.get(ekKey).push(persisted);
+  if (store._tmState) {
+    const lineBytes = Buffer.byteLength(JSON.stringify(persisted) + '\n', 'utf8');
+    const endSize = fs.statSync(store.ledgerPath).size;
+    addTmRecordOffset(store._tmState, persisted, endSize - lineBytes, lineBytes);
+  } else {
+    store.index.records.push(persisted);
+    const ekKey = `${persisted.entryKey}::${persisted.field}`;
+    if (!store.index.byEntryKeyField.has(ekKey)) store.index.byEntryKeyField.set(ekKey, []);
+    store.index.byEntryKeyField.get(ekKey).push(persisted);
 
-  const srcKey = `${persisted.exactSourceSha256}::${persisted.category}::${persisted.field}`;
-  if (!store.index.bySourceShaCategoryField.has(srcKey)) {
-    store.index.bySourceShaCategoryField.set(srcKey, []);
+    const srcKey = `${persisted.exactSourceSha256}::${persisted.category}::${persisted.field}`;
+    if (!store.index.bySourceShaCategoryField.has(srcKey)) {
+      store.index.bySourceShaCategoryField.set(srcKey, []);
+    }
+    store.index.bySourceShaCategoryField.get(srcKey).push(persisted);
   }
-  store.index.bySourceShaCategoryField.get(srcKey).push(persisted);
 
   return persisted;
 }

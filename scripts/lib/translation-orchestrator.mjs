@@ -8,7 +8,7 @@ import {
   canonicalStringify,
   sha256Upper,
   appendJsonlChecked,
-  recoverJsonlLog,
+  loadIncrementalJsonl,
   acquireRunLock,
   releaseRunLock,
   appendAuditEvent,
@@ -413,86 +413,88 @@ export async function runTranslationPipeline({
   let reviewQueue = null;
   let rejectionIndex = null;
   const completedPackages = new Map();
-  const patchShardIds = new Map();
-  const patchShardResolvedSlots = new Map();
-  const patchShardEmittedSlots = new Map();
+  const patchShardStates = new Map();
   const RESOLVED_PATCH_STATUSES = new Set(['qa_passed', 'human_approved', 'keep_english']);
-  const ensurePatchShardRecovered = (shardName, patchShardPath) => {
-    if (patchShardIds.has(shardName)) {
-      return patchShardIds.get(shardName);
+  const createPatchShardState = () => ({
+    patches: new Set(),
+    resolved: new Map(),
+    emitted: new Map(),
+  });
+  const addPatchShardRecord = (state, r) => {
+    if (!r || typeof r !== 'object') return;
+    if (r.patchId) state.patches.add(r.patchId);
+    if (!r.expectedOldSha256) return;
+    const k = `${r.entryKey}::${r.field}`;
+    let emitted = state.emitted.get(k);
+    if (!emitted) {
+      emitted = new Set();
+      state.emitted.set(k, emitted);
     }
-    const recov = recoverJsonlLog(patchShardPath, { quarantineDir });
-    if (recov.recoveredTornTrailingLine) {
-      appendAuditEvent(auditPath, {
-        eventType: 'patch_shard_torn_line_quarantined',
-        runId,
-        detail: { shardName, quarantinePath: recov.quarantinePath },
-      });
+    emitted.add(r.expectedOldSha256);
+    if (RESOLVED_PATCH_STATUSES.has(r.status)) {
+      let resolved = state.resolved.get(k);
+      if (!resolved) {
+        resolved = new Set();
+        state.resolved.set(k, resolved);
+      }
+      resolved.add(r.expectedOldSha256);
     }
-    const idSet = new Set(recov.records.map((r) => r.patchId));
-    patchShardIds.set(shardName, idSet);
-    return idSet;
   };
-  const getPatchShardRecords = (shardName) => {
-    if (patchShardIds.has(`${shardName}::records`)) {
-      return patchShardIds.get(`${shardName}::records`);
+  const serializePatchShardState = (state) => ({
+    patches: [...state.patches],
+    resolved: [...state.resolved.entries()].map(([k, set]) => [k, [...set]]),
+    emitted: [...state.emitted.entries()].map(([k, set]) => [k, [...set]]),
+  });
+  const deserializePatchShardState = (raw) => {
+    const state = createPatchShardState();
+    for (const id of raw?.patches ?? []) state.patches.add(id);
+    for (const [k, arr] of raw?.resolved ?? []) state.resolved.set(k, new Set(arr));
+    for (const [k, arr] of raw?.emitted ?? []) state.emitted.set(k, new Set(arr));
+    return state;
+  };
+  const ensurePatchShardState = (shardName, explicitPath = null) => {
+    if (patchShardStates.has(shardName)) {
+      return patchShardStates.get(shardName);
     }
-    const patchShardPath = path.resolve(resolvedRoot, workDirs.patchesDir, shardName);
-    let records = [];
-    if (fs.existsSync(patchShardPath)) {
-      if (!dryRun) {
-        ensurePatchShardRecovered(shardName, patchShardPath);
-        records = recoverJsonlLog(patchShardPath, { quarantineDir }).records;
-      } else {
+    const patchShardPath = explicitPath ?? path.resolve(resolvedRoot, workDirs.patchesDir, shardName);
+    if (dryRun) {
+      const state = createPatchShardState();
+      if (fs.existsSync(patchShardPath)) {
         for (const line of fs.readFileSync(patchShardPath, 'utf8').split(/\r?\n/)) {
           if (!line.trim()) continue;
           try {
-            records.push(JSON.parse(line));
+            addPatchShardRecord(state, JSON.parse(line));
           } catch {
             // ignore trailing torn line in read-only dry-run
           }
         }
       }
+      patchShardStates.set(shardName, state);
+      return state;
     }
-    patchShardIds.set(`${shardName}::records`, records);
-    return records;
+    const res = loadIncrementalJsonl({
+      filePath: patchShardPath,
+      sidecarPath: `${patchShardPath}.cache.gz`,
+      quarantineDir,
+      initState: createPatchShardState,
+      applyRecord: addPatchShardRecord,
+      serializeState: serializePatchShardState,
+      deserializeState: deserializePatchShardState,
+    });
+    if (res.recoveredTornTrailingLine) {
+      appendAuditEvent(auditPath, {
+        eventType: 'patch_shard_torn_line_quarantined',
+        runId,
+        detail: { shardName, quarantinePath: res.quarantinePath },
+      });
+    }
+    patchShardStates.set(shardName, res.state);
+    return res.state;
   };
-  const getResolvedPatchSlots = (shardName) => {
-    if (patchShardResolvedSlots.has(shardName)) {
-      return patchShardResolvedSlots.get(shardName);
-    }
-    const slotMap = new Map();
-    for (const r of getPatchShardRecords(shardName)) {
-      if (!RESOLVED_PATCH_STATUSES.has(r.status) || !r.expectedOldSha256) continue;
-      const k = `${r.entryKey}::${r.field}`;
-      let set = slotMap.get(k);
-      if (!set) {
-        set = new Set();
-        slotMap.set(k, set);
-      }
-      set.add(r.expectedOldSha256);
-    }
-    patchShardResolvedSlots.set(shardName, slotMap);
-    return slotMap;
-  };
-  const getEmittedPatchSlots = (shardName) => {
-    if (patchShardEmittedSlots.has(shardName)) {
-      return patchShardEmittedSlots.get(shardName);
-    }
-    const slotMap = new Map();
-    for (const r of getPatchShardRecords(shardName)) {
-      if (!r.expectedOldSha256) continue;
-      const k = `${r.entryKey}::${r.field}`;
-      let set = slotMap.get(k);
-      if (!set) {
-        set = new Set();
-        slotMap.set(k, set);
-      }
-      set.add(r.expectedOldSha256);
-    }
-    patchShardEmittedSlots.set(shardName, slotMap);
-    return slotMap;
-  };
+  const ensurePatchShardRecovered = (shardName, patchShardPath) =>
+    ensurePatchShardState(shardName, patchShardPath).patches;
+  const getResolvedPatchSlots = (shardName) => ensurePatchShardState(shardName).resolved;
+  const getEmittedPatchSlots = (shardName) => ensurePatchShardState(shardName).emitted;
   const isSlotAlreadyPatched = (shardName, entryKey, field, expectedOldSha256) =>
     getResolvedPatchSlots(shardName).get(`${entryKey}::${field}`)?.has(expectedOldSha256) === true;
 
@@ -500,12 +502,20 @@ export async function runTranslationPipeline({
     const lockRes = acquireRunLock(lockPath, { runId, command: `translate:${provider}` });
     lockAcquired = lockRes.acquired;
 
-    const auditRecov = recoverJsonlLog(auditPath, { quarantineDir });
-    if (auditRecov.recoveredTornTrailingLine) {
+    const auditRes = loadIncrementalJsonl({
+      filePath: auditPath,
+      sidecarPath: `${auditPath}.cache.gz`,
+      quarantineDir,
+      initState: () => null,
+      applyRecord: () => {},
+      serializeState: () => null,
+      deserializeState: () => null,
+    });
+    if (auditRes.recoveredTornTrailingLine) {
       appendAuditEvent(auditPath, {
         eventType: 'audit_log_torn_line_quarantined',
         runId,
-        detail: { quarantinePath: auditRecov.quarantinePath },
+        detail: { quarantinePath: auditRes.quarantinePath },
       });
     }
     if (lockRes.reclaimedStaleLock) {
@@ -516,19 +526,29 @@ export async function runTranslationPipeline({
       });
     }
 
-    const cpRecov = recoverJsonlLog(checkpointPath, { quarantineDir });
-    if (cpRecov.recoveredTornTrailingLine) {
+    const cpRes = loadIncrementalJsonl({
+      filePath: checkpointPath,
+      sidecarPath: `${checkpointPath}.cache.gz`,
+      quarantineDir,
+      initState: () => new Map(),
+      applyRecord: (completed, cp) => {
+        if (cp.state === 'completed') {
+          completed.set(cp.packageId, cp.packageFingerprint);
+        }
+      },
+      serializeState: (m) => [...m.entries()],
+      deserializeState: (raw) => new Map(raw ?? []),
+    });
+    if (cpRes.recoveredTornTrailingLine) {
       appendAuditEvent(auditPath, {
         eventType: 'checkpoint_torn_line_quarantined',
         runId,
-        detail: { quarantinePath: cpRecov.quarantinePath },
+        detail: { quarantinePath: cpRes.quarantinePath },
       });
     }
     if (resume) {
-      for (const cp of cpRecov.records) {
-        if (cp.state === 'completed') {
-          completedPackages.set(cp.packageId, cp.packageFingerprint);
-        }
+      for (const [pkgId, fingerprint] of cpRes.state) {
+        completedPackages.set(pkgId, fingerprint);
       }
     }
 
@@ -1046,7 +1066,8 @@ export async function runTranslationPipeline({
             pendingItems = nextRetry;
           }
 
-          const seenPatchIds = ensurePatchShardRecovered(shardName, patchShardPath);
+          const shardState = ensurePatchShardState(shardName, patchShardPath);
+          const seenPatchIds = shardState.patches;
           for (const staged of stagedOutputs) {
             const { patchId } = staged.patchBase;
             if (seenPatchIds.has(patchId)) {
@@ -1081,7 +1102,7 @@ export async function runTranslationPipeline({
             const pVal = validateAgainstSchema(patchSchema, patchRec);
             if (!pVal.passed) throw new Error(`Patch schema error: ${pVal.errors.join('; ')}`);
             packagePatches.push(appendJsonlChecked(patchShardPath, patchRec));
-            seenPatchIds.add(patchId);
+            addPatchShardRecord(shardState, patchRec);
             summary.totals.actualPatched++;
           }
 
