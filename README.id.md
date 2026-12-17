@@ -93,6 +93,13 @@ Seluruh skrip didefinisikan di [package.json](package.json) dan hanya beroperasi
 
 *(Lihat daftar lengkap deskripsi tiap perintah di [README.md](README.md#available-scripts).)*
 
+### Cache State & Freshness (Optimasi I/O Disk)
+
+Chain terjemahan menjalankan proses Node baru untuk setiap chunk. Agar tidak membaca ulang seluruh ledger append-only atau menghitung ulang SHA-256 arsip game multi-GB di setiap chunk:
+
+- File state append-only (TM ledger, checkpoints, review queue/decisions, quota ledger, audit log, patch shards) memiliki sidecar gzip gitignored `<file>.jsonl.cache.gz` berisi state turunan + byte offset terverifikasi; saat start hanya baris tail yang baru ditambahkan yang dibaca, dengan fallback fail-closed ke full scan bila sidecar hilang/tidak cocok. File JSONL tetap menjadi sumber kebenaran; menghapus sidecar hanya memicu rebuild.
+- Pengecekan freshness menyimpan cache digest SHA-256 arsip yang sudah terverifikasi di `work/reports/archive-hash-cache.json` dengan kunci path + ukuran + `mtimeMs`. Perubahan ukuran/mtime memaksa hash ulang dan tetap terdeteksi `stale`; hapus `work/reports/archive-hash-cache.json` untuk memaksa rehash penuh. Lihat [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#12-incremental-state--freshness-caches-disk-io-optimization).
+
 ---
 
 ## Status Verifikasi (Otomatis vs. *In-Game*)
