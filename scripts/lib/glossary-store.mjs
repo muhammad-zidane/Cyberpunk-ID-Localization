@@ -120,13 +120,44 @@ function escapeRegExp(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+/**
+ * Only all-caps single-token labels ("ICE", "RAM") get case-sensitive source
+ * matching. All-caps acronyms are frequently followed by an identical lowercase
+ * ordinary word ("ice" es batu, "ram"), so a lowercase occurrence must not count
+ * as a glossary hit. Proper nouns ("Fixer", "Animals", "Cyberware") keep
+ * case-insensitive whole-word matching because the game routinely spells them in
+ * lowercase inside dialogue.
+ */
+function requiresCaseSensitiveSourceMatch(source) {
+  const value = String(source ?? '');
+  return (
+    value.length >= 2 &&
+    !/\s/.test(value) &&
+    value === value.toUpperCase() &&
+    /[A-Z]/.test(value) &&
+    /[a-z]/.test(value) === false
+  );
+}
+
+function termWordPattern(word, { caseSensitive = false, plural = false } = {}) {
+  const value = String(word ?? '').trim();
+  if (!value) return null;
+  const suffix = plural ? '(?:s|es)?' : '';
+  return new RegExp(
+    `(?<![\\p{L}\\p{N}_])${escapeRegExp(value)}${suffix}(?![\\p{L}\\p{N}_])`,
+    caseSensitive ? 'u' : 'iu'
+  );
+}
+
 export function findMatchingApprovedTerms(store, sourceText) {
   const text = String(sourceText ?? '');
   if (!text) return [];
   const hits = [];
   for (const term of store.approvedTerms) {
-    const re = new RegExp(`\\b${escapeRegExp(term.source)}\\b`, 'i');
-    if (re.test(text)) {
+    const re = termWordPattern(term.source, {
+      caseSensitive: requiresCaseSensitiveSourceMatch(term.source),
+    });
+    if (re && re.test(text)) {
       hits.push(term);
     }
   }
@@ -134,9 +165,35 @@ export function findMatchingApprovedTerms(store, sourceText) {
 }
 
 export function isKeepEnglishTermPresent(term, candidateText) {
-  const lowerCand = String(candidateText ?? '').toLowerCase();
-  const accepted = [term?.source, ...(term?.allowedVariants ?? [])].filter(Boolean);
-  return accepted.some((variant) => lowerCand.includes(String(variant).toLowerCase()));
+  const accepted = [term?.source, term?.target, ...(term?.allowedVariants ?? [])].filter(Boolean);
+  return accepted.some((variant) => {
+    const re = termWordPattern(variant, { caseSensitive: false, plural: true });
+    return Boolean(re && re.test(String(candidateText ?? '')));
+  });
+}
+
+/**
+ * Whole-word, case-insensitive forbidden-translation detector. Substring matching
+ * flagged ordinary Indonesian words by accident ("DINO" for "Es", "beres", "hewan").
+ */
+export function containsForbiddenTranslation(term, candidateText) {
+  const text = String(candidateText ?? '');
+  for (const forbidden of term?.forbiddenTranslations ?? []) {
+    const re = termWordPattern(forbidden, { caseSensitive: false, plural: true });
+    if (re && re.test(text)) return forbidden;
+  }
+  return null;
+}
+
+/**
+ * A forbidden translation is only a real violation when the keep-English term was
+ * actually dropped. If the candidate still carries the term ("The Animals aren't
+ * real animals" -> "...bukan hewan sungguhan"), any hit is the ordinary vocabulary
+ * word, not the jargon being replaced.
+ */
+export function findForbiddenTranslationViolation(term, candidateText) {
+  if (term?.policy === 'keep_english' && isKeepEnglishTermPresent(term, candidateText)) return null;
+  return containsForbiddenTranslation(term, candidateText);
 }
 
 export function proposeGlossaryTerm(glossaryDoc, term, actor = 'operator') {

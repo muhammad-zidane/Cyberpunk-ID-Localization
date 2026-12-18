@@ -19,6 +19,8 @@ import {
   computeGlossaryVersion,
   loadGlossaryStore,
   findMatchingApprovedTerms,
+  isKeepEnglishTermPresent,
+  containsForbiddenTranslation,
   proposeGlossaryTerm,
   approveGlossaryTerm,
 } from '../scripts/lib/glossary-store.mjs';
@@ -486,6 +488,58 @@ describe('4B.2 Mock AI Adapter, Two-Phase QA Engine, & Human Review Queue', () =
       qaAttempt: 1,
     });
     assert.equal(missingVariant.findings.some((f) => f.code === 'GLOSSARY_DNT_MISSING'), true);
+  });
+
+  it('does not flag ordinary words as glossary hits and requires whole-word forbidden matches', () => {
+    const iceTerm = {
+      termId: 'lore_ice',
+      domain: 'lore',
+      source: 'ICE',
+      target: 'ICE',
+      policy: 'keep_english',
+      forbiddenTranslations: ['Es'],
+    };
+    const animalsTerm = {
+      termId: 'lore_gang_animals',
+      domain: 'lore',
+      source: 'Animals',
+      target: 'Animals',
+      policy: 'keep_english',
+      allowedVariants: ['Animals', 'Animal'],
+      forbiddenTranslations: ['Hewan', 'Binatang'],
+    };
+    const store = { approvedTerms: [iceTerm, animalsTerm] };
+
+    // "ice" in ordinary lowercase prose is not the all-caps jargon acronym.
+    assert.deepEqual(findMatchingApprovedTerms(store, 'The lake froze to ice overnight.'), []);
+    assert.equal(findMatchingApprovedTerms(store, 'Watch out for ICE ahead.').length, 1);
+    // Mixed-case proper nouns still match in any casing (dialogue writes them lowercase).
+    assert.equal(findMatchingApprovedTerms(store, 'Wild animals roam the badlands.').length, 1);
+
+    // Substring collisions must not count as forbidden usage.
+    assert.equal(containsForbiddenTranslation(iceTerm, 'DINO DINOVIC: beres.'), null);
+    assert.equal(containsForbiddenTranslation(iceTerm, 'Jalan di atas es tipis.'), 'Es');
+    assert.equal(containsForbiddenTranslation(animalsTerm, 'Pesta hewan ternak.'), 'Hewan');
+
+    // Keep-English presence must accept the target form and word inflections.
+    assert.equal(isKeepEnglishTermPresent(animalsTerm, 'Kami dari Animals.'), true);
+    assert.equal(isKeepEnglishTermPresent(animalsTerm, 'Satu Animal di sini.'), true);
+    assert.equal(isKeepEnglishTermPresent(animalsTerm, 'Kami dari geng itu.'), false);
+
+    // A candidate that already keeps the term must not be flagged forbidden by its own substring.
+    const locCfg = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, 'config', 'translation-pipeline.json'), 'utf8')
+    );
+    const kept = runPostAiQa({
+      item: { entryKey: 'k6', field: 'femaleVariant', sourceText: 'Watch out for ICE ahead.' },
+      candidateTranslation: 'Awas, ada ICE di depan.',
+      contextBundle: { contextConfidence: 'direct_verified_scene' },
+      glossaryHits: [iceTerm],
+      pipelineCfg: locCfg,
+      qaAttempt: 1,
+    });
+    assert.equal(kept.findings.some((f) => f.code === 'GLOSSARY_DNT_MISSING'), false);
+    assert.equal(kept.findings.some((f) => f.code === 'GLOSSARY_FORBIDDEN_TERM'), false);
   });
 
   it('samples P3 deterministically (~1% default), gates human overrides with Tier 1, and writes permanent TM + audit', () => {

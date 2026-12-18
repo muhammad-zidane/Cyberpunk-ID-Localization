@@ -1,4 +1,4 @@
-import { findMatchingApprovedTerms, isKeepEnglishTermPresent } from './glossary-store.mjs';
+import { findMatchingApprovedTerms, isKeepEnglishTermPresent, findForbiddenTranslationViolation } from './glossary-store.mjs';
 import { checkTier1TmIntegrity, lookupTmMatch } from './tm-store.mjs';
 import { sha256Upper } from './translation-storage.mjs';
 
@@ -379,7 +379,6 @@ export function runPostAiQa({
   }
 
   // 2. Tier 2 Glossary & DNT enforcement
-  const lowerCand = String(candidateTranslation ?? '').toLowerCase();
   for (const term of glossaryHits) {
     if (term.policy === 'keep_english') {
       if (!isKeepEnglishTermPresent(term, candidateTranslation)) {
@@ -391,15 +390,14 @@ export function runPostAiQa({
         });
       }
     }
-    for (const forbidden of term.forbiddenTranslations ?? []) {
-      if (forbidden && lowerCand.includes(forbidden.toLowerCase())) {
-        findings.push({
-          tier: 'tier2_glossary',
-          severity: 'error',
-          code: 'GLOSSARY_FORBIDDEN_TERM',
-          message: `Forbidden translation "${forbidden}" used for term "${term.source}".`,
-        });
-      }
+    const forbidden = findForbiddenTranslationViolation(term, candidateTranslation);
+    if (forbidden) {
+      findings.push({
+        tier: 'tier2_glossary',
+        severity: 'error',
+        code: 'GLOSSARY_FORBIDDEN_TERM',
+        message: `Forbidden translation "${forbidden}" used for term "${term.source}".`,
+      });
     }
   }
 
