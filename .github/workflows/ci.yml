@@ -24,6 +24,7 @@ jobs:
       - name: Run non-WolvenKit automated tests
         run: >
           node --test
+          tests/assembler.test.mjs
           tests/batch-and-providers.test.mjs
           tests/batch-monitor.test.mjs
           tests/benchmark-harness.test.mjs
@@ -31,6 +32,7 @@ jobs:
           tests/core-pipeline.test.mjs
           tests/formatting-validation.test.mjs
           tests/hardening.test.mjs
+          tests/incremental-storage.test.mjs
           tests/inventory.test.mjs
           tests/kimi-adapter.test.mjs
           tests/production-readiness.test.mjs
