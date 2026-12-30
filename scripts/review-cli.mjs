@@ -397,8 +397,15 @@ async function main() {
   }
 
   if (exportPath) {
-    const batch = exportReviewBatch({ queue, priority, cluster, limit, outPath: exportPath });
-    console.log(JSON.stringify({ exportedCount: batch.count, outPath: exportPath }, null, 2));
+    const deferredPath = path.join(projectRoot, 'work', 'reports', 'translation', 'review-deferred.json');
+    let excludedReviewIds = null;
+    if (fs.existsSync(deferredPath)) {
+      const doc = JSON.parse(fs.readFileSync(deferredPath, 'utf8'));
+      const rows = Array.isArray(doc) ? doc : (doc.items ?? []);
+      excludedReviewIds = new Set(rows.map((r) => (typeof r === 'string' ? r : r.reviewId)).filter(Boolean));
+    }
+    const batch = exportReviewBatch({ queue, priority, cluster, limit, outPath: exportPath, excludedReviewIds });
+    console.log(JSON.stringify({ exportedCount: batch.count, deferredExcluded: batch.deferredExcluded ?? 0, outPath: exportPath }, null, 2));
     return;
   }
 

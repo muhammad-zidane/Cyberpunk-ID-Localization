@@ -200,9 +200,10 @@ export function recordReviewDecision({
   return { decision: persistedDecision, tmRecord };
 }
 
-export function listPendingReviewItems(queue, { priority = null, cluster = null } = {}) {
+export function listPendingReviewItems(queue, { priority = null, cluster = null, excludedReviewIds = null } = {}) {
   return queue.items.filter((it) => {
     if (queue.decisionByReviewId.has(it.reviewId)) return false;
+    if (excludedReviewIds && excludedReviewIds.has(it.reviewId)) return false;
     if (priority && it.priority !== priority) return false;
     if (cluster && it.reasonCode !== cluster && !String(it.reasonCode ?? '').includes(cluster)) {
       return false;
@@ -240,12 +241,18 @@ export function exportReviewBatch({
   cluster = null,
   limit = 200,
   outPath = null,
+  excludedReviewIds = null,
 }) {
-  const pending = listPendingReviewItems(queue, { priority, cluster }).slice(0, limit);
+  const allPending = listPendingReviewItems(queue, { priority, cluster });
+  const eligible = excludedReviewIds
+    ? allPending.filter((it) => !excludedReviewIds.has(it.reviewId))
+    : allPending;
+  const pending = eligible.slice(0, limit);
   const batch = {
     schemaVersion: '5a.1.0',
     exportedAt: new Date().toISOString(),
     count: pending.length,
+    deferredExcluded: allPending.length - eligible.length,
     items: pending.map((it) => ({
       reviewId: it.reviewId,
       priority: it.priority,
