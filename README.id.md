@@ -4,9 +4,9 @@
 
 Pipeline lokalisasi non-destruktif yang mengutamakan verifikasi untuk **Cyberpunk 2077 (v2.5 + Phantom Liberty)** dengan target terjemahan Bahasa Indonesia (`id-ID`) melalui `archive/pc/mod/`.
 
-> **Status Proyek:** Pipeline produksi lokal aktif. Repositori ini berisi *tooling* lengkap (ekstraksi PoC, inventaris & pengayaan konteks, orkestrator terjemahan yang dapat dilanjutkan, Translation Memory, antrean *human review*, *prompt caching* / Batch API / benchmark opt-in, serta *archive assembler*). Build lokal terbaru (**v7.4**, `asm_aa88cac1`) mencakup **UI** (menu, pengaturan, HUD, tutorial, atribut RPG, dan perbaikan layar *Character Creation*) serta **Main Quest Base** (OnScreen Journal/Objectives + Subtitle), dan belum mencakup keseluruhan teks game.
+> **Status Proyek:** Pipeline produksi lokal aktif. Repositori ini berisi *tooling* lengkap (ekstraksi PoC, inventaris & pengayaan konteks, orkestrator terjemahan yang dapat dilanjutkan, Translation Memory, antrean *human review*, *prompt caching* / Batch API / benchmark opt-in, serta *archive assembler*). Build terbaru (**v7.5**, `asm_e321e6cd`) mencakup **seluruh kategori teks game** untuk Base Game dan Phantom Liberty (UI, Main Quest, Side/Minor Quest, Open World, Item/Equipment, Codex/Shard, Media/Broadcast, Voiceset) dengan `155.009` slot teks terjemahan.
 
-> **Build Rilis Terbaru (`v0.7.2-beta`):** `asm_aa88cac1` (2026-12-09) menghasilkan dua arsip terpisah (Base dan Phantom Liberty) dengan `30.624` edit teks terverifikasi di `325` file (`324` Base + `1` EP1; `0` konflik; `0` kandidat *stale glossary*). Arsip hasil build dan data kerja turunan game di `dist/` dan `work/` sengaja tidak di-track di Git.
+> **Build Rilis Terbaru (`v1.0.0-beta`):** `asm_e321e6cd` (2026-12-30) menghasilkan dua arsip terpisah (Base dan Phantom Liberty) dengan `155.009` edit teks terverifikasi di `3.733` file (`3.055` Base + `678` EP1; `0` konflik). Antrean *human review* kosong (`0` pending) dan seluruh `183.899` slot teks non-kosong telah selesai (terjemahan, *keep-English* manusia, atau DNT *no-op*). **Uji *in-game* belum dilakukan.** Arsip hasil build dan data kerja turunan game di `dist/` dan `work/` sengaja tidak di-track di Git.
 
 ---
 
@@ -21,7 +21,7 @@ Pipeline lokalisasi non-destruktif yang mengutamakan verifikasi untuk **Cyberpun
 
 ## Cara Pasang Mod (Untuk Pemain)
 
-- **Status Rilis:** **v0.7.2-beta (Pre-release)** sudah tersedia di halaman [GitHub Releases](https://github.com/muhammad-zidane/Cyberpunk-ID-Localization/releases) (mencakup **UI & Main Quest Base**).
+- **Status Rilis:** **v1.0.0-beta** sudah tersedia di halaman [GitHub Releases](https://github.com/muhammad-zidane/Cyberpunk-ID-Localization/releases) (teks Base Game + Phantom Liberty, seluruh kategori game).
 - **Syarat:** Salinan resmi *Cyberpunk 2077* v2.5 (ditambah *Phantom Liberty* jika memasang `CyberpunkID_EP1.archive`).
 - **Cara Pasang:**
   1. Unduh `CyberpunkID_Base.archive` dan `CyberpunkID_EP1.archive` dari halaman [GitHub Releases](https://github.com/muhammad-zidane/Cyberpunk-ID-Localization/releases).
@@ -105,12 +105,15 @@ Chain terjemahan menjalankan proses Node baru untuk setiap chunk. Agar tidak mem
 ## Status Verifikasi (Otomatis vs. *In-Game*)
 
 ### Verifikasi Pipeline Otomatis (Lulus)
+- **Build v7.5 (`asm_e321e6cd`, 2026-12-30):** `3.733/3.733` file output lulus cek *round-trip* `per_file_direct` (`155.009/155.009` edit cocok, `0` konflik, `0` diff tak terduga; `742` peringatan non-fatal `HUMAN_OVERRIDE_GLOSSARY_DRIFT`; DNT hard guard memblokir `9` entri / `9` slot).
+- **Antrean Human Review:** `0` pending; `21.082` keputusan tercatat di `decisions.jsonl` (latest-wins). Seluruh `183.899` slot teks non-kosong telah selesai: `155.009` edit terjemahan, `3.312` *keep-English* manusia, `5.827` DNT *no-op*, `19.751` patch sama dengan source (onomatopoeia/nama diri/verbatim).
 - **Build v7.4 (`asm_aa88cac1`, 2026-12-09):** `325/325` file output lulus cek *round-trip* `per_file_direct` (`30.624/30.624` edit cocok, `0` konflik, `0` kandidat *stale glossary*, `0` diff tak terduga).
 - **Build v7.1 (`asm_31f8b652`, 2026-12-05):** `325/325` file output lulus cek *round-trip* `per_file_direct` (`30.302/30.302` edit cocok, `0` konflik, `0` diff tak terduga).
 - **Jaminan Non-Destruktif:** Hash SHA-256 `lang_en_text.archive` sumber terverifikasi identik sebelum dan sesudah pipeline berjalan.
 
 ### Verifikasi Runtime *In-Game*
 - **Uji In-Game Dilaporkan Penulis (Cyberpunk 2077 v2.5 — Build v7.1 / `v0.7.1-beta`):** Penulis melaporkan pengujian *in-game* manual pada Build v7.1 (UI, *Character Creation*, dan Main Quest Base). Tidak ada screenshot, log, atau artefak lain di repositori, sehingga klaim ini **belum dapat diverifikasi independen**; kategori yang belum diterjemahkan (Side Quest, Open World, dan dialog Phantom Liberty) dilaporkan kembali ke Bahasa Inggris tanpa *crash*.
+- **Belum Diuji *In-Game* (Cyberpunk 2077 v2.5 — Build v7.5 / `v1.0.0-beta`):** Build telah lulus verifikasi otomatis (QA pipeline, Tier-1 gate, pemeriksaan glossary/DNT, *round-trip* `per_file_direct`, dan checksum) tetapi **belum** dipasang dan diuji di dalam game. **Kualitas terjemahan, konteks dialog, dan konsistensi istilah di dalam gameplay belum ditinjau secara manual**; rilis ini berstatus beta teknis.
 - **Hanya Uji Peluncuran (Cyberpunk 2077 v2.5 — Build v7.4 / `v0.7.2-beta`):** Game berhasil dijalankan sampai menu utama tanpa *crash*. **Kualitas terjemahan, konteks dialog, dan konsistensi istilah di dalam gameplay belum ditinjau secara manual**; verifikasi rilis ini bersifat teknis (QA pipeline, Tier-1 gate, *round-trip*, dan checksum).
 
 ---
@@ -120,7 +123,8 @@ Chain terjemahan menjalankan proses Node baru untuk setiap chunk. Agar tidak mem
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Arsitektur pipeline RDAR/CR2W, temuan `locdatamap.json`, resolusi konfigurasi portabel, dan desain verifikasi *round-trip* 3-tier.
 - [docs/WORKFLOW.md](docs/WORKFLOW.md) — Alur kerja 6 tahap berbasis persetujuan (*approval-first*).
 - [docs/LOCALIZATION_STYLE_GUIDE.md](docs/LOCALIZATION_STYLE_GUIDE.md) — Pedoman register bahasa, nada, terminologi, dan aturan format lokalisasi Bahasa Indonesia.
-- [docs/Rencana versi/VERSION_ROADMAP.md](docs/Rencana%20versi/VERSION_ROADMAP.md) — Roadmap rilis per versi (`v0.7` hingga `v1.0.0` Base Game dan `v2.0.0` Phantom Liberty).
+- [docs/Rencana versi/VERSION_ROADMAP.md](docs/Rencana%20versi/VERSION_ROADMAP.md) — Roadmap rilis per versi (`v0.7` hingga `v1.0.0-beta` / `v2.0.0` Phantom Liberty).
+- [docs/panduan/ADAPTIVE_REVIEW_EXPORT.md](docs/panduan/ADAPTIVE_REVIEW_EXPORT.md) — Ekspor review adaptif berdasarkan tier panjang item dan budget karakter.
 - [CHANGELOG.md](CHANGELOG.md) — Riwayat rilis, cakupan terjemahan, batasan yang diketahui, dan checksum SHA-256 resmi.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Aturan kontribusi, larangan aset game, aturan format, dan pemeriksaan wajib.
 - [SKILL.md](.agents/skills/cyberpunk-localization-workflow/SKILL.md) — Spesifikasi *workflow* proyek untuk eksekusi terkontrol.

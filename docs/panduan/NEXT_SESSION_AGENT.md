@@ -6,21 +6,13 @@ Untuk detail teknis runner/wrapper, lihat `docs/panduan/RUNNER_WRAPPER_GUIDE.md`
 
 > Dokumen operasional. Tidak memuat API key, path pribadi, isi dialog, atau aset game.
 
-## 1. Status Proyek (per 2026-12-14)
+## 1. Status Proyek (per 2026-12-30)
 
 - **Mode kerja:** TRANSLATION-FIRST. Review ditunda, bukan dibatalkan.
-- **Phase A (`hud_skills`):** **selesai** 2026-12-14. 5.319/5.320 entry ter-patch,
-  1 `skippedEmpty`; 2.446 patch, 307 review, 182 paket. Detail di
-  `docs/checkpoints/CHECKPOINT_2026-12-14_HUD_SKILLS_PHASE_A.md`.
-- **Phase B (`needs_review_unkeyed`):** antre, belum dimulai. Perkiraan 15.400 slot,
-  1.144 paket, dan ±4.320 item review P1. Butuh persetujuan sebelum dijalankan.
-- **Review backlog:** 966 pending (P0 14 / P1 222 / P2 589 / P3 141) per akhir
-  Phase A. Pass-2 100 item (i100–199) sudah diekspor tetapi **diparkir**; jangan
-  impor tanpa persetujuan.
-- **Full game:** belum disetujui. Guard lokal 100M token; perkiraan full game
-  131.888 slot / 9.564 paket / ±50–55M token / 5–7 hari. Jangan mulai.
-- **Build archive aktif:** `asm_aa88cac1` (v7.4). Build ulang butuh persetujuan
-  eksplisit. Uji in-game belum diklaim lulus.
+- **Terjemahan otomatis full game:** **selesai** 2026-12-19 (Phase B `needs_review_unkeyed` + 12 scope chain; seluruh 18 kategori, Base + EP1, 0 paket tersisa). Seluruh `183.899` slot teks non-kosong telah diproses.
+- **Review P0–P3:** **0 pending** (`decisions.jsonl` `21.082` baris; seluruh item P1/P2/P3 dan blocker glossary telah diputuskan).
+- **Build archive aktif:** `asm_e321e6cd` (`v1.0.0-beta`, rilis 2026-12-30) — `155.009` edit di `3.733` file (`3.055` Base + `678` EP1), `0` konflik, round-trip `3.733/3.733` file / `155.009/155.009` edit lulus, `742` peringatan non-fatal `HUMAN_OVERRIDE_GLOSSARY_DRIFT`. Build ulang butuh persetujuan eksplisit.
+- **Verifikasi in-game:** **belum dilakukan** untuk `v1.0.0-beta`; verifikasi baru teknis (QA pipeline, Tier-1 gate, glossary/DNT, round-trip, checksum). Rilis GitHub: `v1.0.0-beta` (2026-12-30).
 
 Angka status harus diverifikasi lewat CLI/laporan agregat, bukan catatan lama.
 
@@ -115,16 +107,10 @@ dan scope filter terlebih dahulu.
 
 ## 6. Keputusan Terbuka
 
-- **Phase B:** belum disetujui. Perlu keputusan scope dan biaya.
-- **Promosi wrapper:** `work/scripts/run-hud-skills-phase.ps1` masih gitignored.
-  Jika ingin dipakai jangka panjang, perlu dipindah ke lokasi tracked
-  (mis. `scripts/` atau `tools/`) atas persetujuan pengguna.
-- **Review backlog 966:** masih diparkir, termasuk 14 P0. Perlu rencana batch P2/P3
-  dan QA sampel P3, plus keputusan apakah 14 P0 didahulukan.
-- **Build archive + uji in-game:** belum dijadwalkan.
-- **Commit dokumentasi:** `config/translation-pipeline.json` masih WIP (preset
-  `hud_skills` belum di-commit). Putuskan apakah preset dan dokumen baru ikut
-  di-commit.
+- **Uji in-game `v1.0.0-beta`:** belum dilakukan; pasang `dist/CyberpunkID_Base.archive` + `dist/CyberpunkID_EP1.archive` ke `<GAME_ROOT>/archive/pc/mod/` lalu uji manual.
+- **Rilis stabil `v1.0.0` / `v2.0.0`:** menunggu uji in-game lintas area.
+- **2.453 patch `needs_human_review` non-aktif:** ter-exclude dari assembly (`excluded_status_needs_human_review`); slot terkait sudah tercakup patch eligible yang lebih baru / patch-equals-source, jadi bukan blocker.
+- **Promosi wrapper:** `work/scripts/run-hud-skills-phase.ps1` masih gitignored (opsional).
 
 ## 7. Prompt Pembuka untuk Sesi Baru
 
@@ -137,5 +123,5 @@ Baca file berikut sebelum melakukan apa pun:
 Ringkas status terkini secara singkat. Verifikasi angka lewat CLI, bukan catatan
 lama. Patuhi aturan moderasi (jangan baca isi dialog mentah ke chat), aturan satu
 runner, dan larangan hand-edit JSONL. Tunggu konfirmasi saya sebelum run berbiaya,
-build archive, mengubah config, atau memulai Phase B/full game.
+build archive, atau mengubah config.
 ```

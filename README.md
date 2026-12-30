@@ -4,9 +4,9 @@
 
 A non-destructive, verification-first localization tooling pipeline for **Cyberpunk 2077 (v2.5 + Phantom Liberty)** targeting Indonesian (`id-ID`) text overrides via `archive/pc/mod/`.
 
-> **Project Status:** Active local-production pipeline. The repository contains the validated PoC, inventory/context enrichment, resumable translation, Translation Memory (TM), human-review, opt-in prompt caching / Batch API / benchmark tooling, opt-in local Hy-MT3 pilot/tag-sanitizer, and archive-assembly stages. The latest local build (**v7.4**, `asm_aa88cac1`) covers UI (including extended HUD/Tutorial/Atribut/Interaction groups and Character Creation fixes) and Main Quest Base (OnScreen Journal/Objectives + Subtitles), not a complete game translation.
+> **Project Status:** Active local-production pipeline. The repository contains the validated PoC, inventory/context enrichment, resumable translation, Translation Memory (TM), human-review, opt-in prompt caching / Batch API / benchmark tooling, opt-in local Hy-MT3 pilot/tag-sanitizer, and archive-assembly stages. The latest build (**v7.5**, `asm_e321e6cd`) covers **all game text categories** for both Base Game and Phantom Liberty (UI, Main Quest, Side/Minor Quests, Open World, Items/Equipment, Codex/Shards, Media/Broadcast, Voicesets) with `155,009` translated text slots.
 
-> **Latest local build:** `asm_aa88cac1` (2026-12-09) produced split Base and Phantom Liberty archives with `30,624` verified text-field edits across `325` files (`324` Base + `1` EP1; `0` conflicts; `0` stale glossary candidates), released as **v0.7.2-beta**. The generated archives and their underlying game-derived work data remain deliberately untracked under `dist/` and `work/`.
+> **Latest build:** `asm_e321e6cd` (2026-12-30) produced split Base and Phantom Liberty archives with `155,009` verified text-field edits across `3,733` files (`3,055` Base + `678` EP1; `0` conflicts), released as **v1.0.0-beta**. The human-review queue is empty (`0` pending) and all `183,899` non-empty text slots are resolved (translated, human keep-English, or DNT no-op). In-game runtime verification has **not** been performed yet. The generated archives and their underlying game-derived work data remain deliberately untracked under `dist/` and `work/`.
 
 ---
 
@@ -21,7 +21,7 @@ A non-destructive, verification-first localization tooling pipeline for **Cyberp
 
 ## Mod Installation (For Players)
 
-- **Release Status:** **v0.7.2-beta (Pre-release)** is available on the [GitHub Releases](https://github.com/muhammad-zidane/Cyberpunk-ID-Localization/releases) page (covering UI & Main Quest Base).
+- **Release Status:** **v1.0.0-beta** is available on the [GitHub Releases](https://github.com/muhammad-zidane/Cyberpunk-ID-Localization/releases) page (Base Game + Phantom Liberty text, full game categories).
 - **Requirements:** A legitimate copy of *Cyberpunk 2077* v2.5 (plus *Phantom Liberty* if installing `CyberpunkID_EP1.archive`).
 - **Install:** Copy `CyberpunkID_Base.archive` and `CyberpunkID_EP1.archive` into `<GAME_ROOT>/archive/pc/mod/` (do **not** install the legacy `CyberpunkID_PoC.archive`). Original game archives are never modified.
 - **Verify Download Integrity (Recommended):** Before copying the `.archive` files, compare their SHA-256 hashes against `SHA256SUMS.txt` attached to the GitHub Release:
@@ -121,6 +121,8 @@ The translation chain spawns a fresh Node process per chunk. To avoid re-reading
 It is important to separate automated pipeline guarantees from actual in-game runtime verification:
 
 ### Automated Pipeline Verification (Passed)
+- **Build v7.5 (`asm_e321e6cd`, 2026-12-30):** `3,733/3,733` output files verified via `per_file_direct` round-trip check (`155,009/155,009` edits matched, `0` conflicts, `0` unexpected diffs; `742` non-fatal `HUMAN_OVERRIDE_GLOSSARY_DRIFT` warnings; DNT hard guard blocked `9` entries / `9` slots).
+- **Human Review Queue:** `0` pending; `21,082` decisions recorded in `decisions.jsonl` (latest-wins). All `183,899` non-empty text slots are resolved: `155,009` translated edits, `3,312` human keep-English, `5,827` DNT no-op, `19,751` patch-equals-source (onomatopoeia/proper nouns/verbatim).
 - **Build v7.4 (`asm_aa88cac1`, 2026-12-09):** `325/325` output files verified via `per_file_direct` round-trip check (`30,624/30,624` edits matched, `0` conflicts, `0` stale glossary candidates, `0` unexpected diffs).
 - **Build v7.1 (`asm_31f8b652`, 2026-12-05):** `325/325` output files verified via `per_file_direct` round-trip check (`30,302/30,302` edits matched, `0` conflicts, `0` unexpected diffs).
 - **Build v0.6 (`asm_c96688af`, 2026-12-01):** `327/327` output files verified via `per_file_direct` round-trip check (`25,767/25,767` edits matched, `0` conflicts, `0` warnings, `0` unexpected diffs).
@@ -130,6 +132,7 @@ It is important to separate automated pipeline guarantees from actual in-game ru
 ### In-Game Runtime Verification
 - **Verified in Gameplay (Cyberpunk 2077 v2.5 PoC):** The earlier PoC targeting `onscreens.json` successfully translated the **five tested main-menu labels** (`Continue`, `New game`, `Load Game`, `Settings`, `Quit Game`) inside the game.
 - **Author-Reported In-Game Check (Cyberpunk 2077 v2.5 — Build v7.1 / `v0.7.1-beta`):** The author reports manual in-game testing on Build v7.1 (UI, Character Creation, and Main Quest Base). No screenshot, log, or other artifact is stored in the repository, so this claim is **not independently reproducible**; untranslated categories (Side Quests, Open World, and Phantom Liberty dialogue) were reported to fall back cleanly to English without crashing.
+- **Not Yet Verified In-Game (Cyberpunk 2077 v2.5 — Build v7.5 / `v1.0.0-beta`):** The build passed automated verification (QA pipeline, Tier-1 gate, glossary/DNT checks, `per_file_direct` round-trip, and checksums) but has **not** been installed and tested inside the game yet. **In-game translation quality, dialogue context, and terminology consistency have not been manually reviewed**; this release is a technical beta.
 - **Launch Smoke Test Only (Cyberpunk 2077 v2.5 — Build v7.4 / `v0.7.2-beta`):** The game was launched to the main menu without a crash. **In-game translation quality, dialogue context, and terminology consistency have not yet been manually reviewed**; verification for this release is technical (pipeline QA, Tier-1 gate, round-trip, and checksums).
 
 ---
@@ -139,7 +142,8 @@ It is important to separate automated pipeline guarantees from actual in-game ru
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — RDAR/CR2W pipeline, `locdatamap.json` findings, portable config resolution, and 3-tier round-trip verification design.
 - [docs/WORKFLOW.md](docs/WORKFLOW.md) — Approval-first 6-stage engineering and localization workflow.
 - [docs/LOCALIZATION_STYLE_GUIDE.md](docs/LOCALIZATION_STYLE_GUIDE.md) — Indonesian localization register, tone, terminology, and formatting conventions.
-- [docs/Rencana versi/VERSION_ROADMAP.md](docs/Rencana%20versi/VERSION_ROADMAP.md) — Public version-by-version release roadmap (`v0.7` to `v1.0.0` Base Game and `v2.0.0` Phantom Liberty).
+- [docs/Rencana versi/VERSION_ROADMAP.md](docs/Rencana%20versi/VERSION_ROADMAP.md) — Public version-by-version release roadmap (`v0.7` to `v1.0.0-beta` / `v2.0.0` Phantom Liberty).
+- [docs/panduan/ADAPTIVE_REVIEW_EXPORT.md](docs/panduan/ADAPTIVE_REVIEW_EXPORT.md) — Adaptive review export by item length tier and character budget.
 - [CHANGELOG.md](CHANGELOG.md) — Release history, coverage scope, known limitations, and official SHA-256 checksums.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Contribution rules, asset prohibitions, formatting rules, and required checks.
 - [SKILL.md](.agents/skills/cyberpunk-localization-workflow/SKILL.md) — Project workflow specification used for controlled execution.

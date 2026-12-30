@@ -1,6 +1,6 @@
 # Roadmap Versi Rilis — Cyberpunk 2077 Indonesian Localization (`id-ID`)
 
-Dokumen ini memetakan rencana rilis mod lokalisasi Bahasa Indonesia secara bertahap dari versi *Pre-release* (`v0.7.x-beta`) hingga rilis penuh **Base Game (`v1.0.0`)** dan ekspansi **Phantom Liberty (`v2.0.0`)**.
+Dokumen ini memetakan rencana rilis mod lokalisasi Bahasa Indonesia secara bertahap dari versi *Pre-release* (`v0.7.x-beta`) hingga rilis penuh **Base Game (`v1.0.0`)** dan ekspansi **Phantom Liberty (`v2.0.0`)**. Rilis konten penuh beta **`v1.0.0-beta`** (Base + Phantom Liberty) telah dipublikasikan pada 2026-12-30 dengan verifikasi teknis (belum uji *in-game*).
 
 > **Catatan Angka & Cakupan:** Total aset teks aktif di *Cyberpunk 2077* (v2.5 + Phantom Liberty) terdiri atas **179.140 entri unik** (**183.899 slot teks non-kosong**; `141.511` entri Base + `37.629` entri `ep1`). Seluruh nama shard (`base__*`, `ep1__*`) dan kode quest (`sq*`, `mq*`, `q301`–`q307`) mengacu langsung pada inventaris aktual pipeline.
 
@@ -9,6 +9,7 @@ Dokumen ini memetakan rencana rilis mod lokalisasi Bahasa Indonesia secara berta
 ## Konvensi Penomoran Versi
 
 - **`v0.x.y-beta` (Pre-release Base Game):** Rilis bertahap untuk konten *Base Game*. Konten di luar cakupan otomatis tampil dalam Bahasa Inggris tanpa *crash*.
+- **`v1.0.0-beta` (Full Content Beta — Base Game + Phantom Liberty):** Seluruh kategori teks aktif Base Game dan Phantom Liberty telah diproses dan dirilis dengan verifikasi teknis; **belum diuji *in-game***.
 - **`v1.0.0` (Full Release — Base Game):** Seluruh konten utama *Base Game* (UI, Main Quest, Side/Minor Quest, Open World, Items, Codex/Shards) selesai diterjemahkan dan teruji *in-game*.
 - **`v2.0.0-beta.x` → `v2.0.0` (Complete Edition — Base Game + Phantom Liberty):** Penambahan seluruh konten ekspansi *Phantom Liberty* (`ep1`) hingga rilis penuh lengkap.
 
@@ -20,10 +21,11 @@ Dokumen ini memetakan rencana rilis mod lokalisasi Bahasa Indonesia secara berta
 | :--- | :--- | :--- | :---: |
 | **`v0.7.1-beta`** | UI Inti/Ekstra & Main Quest Base | `UI Core/Extra`, `Character Creation`, `Main Quest OnScreen` + `Subtitles` (`30.302` edit / `325` file) | **Selesai & Rilis** |
 | **`v0.7.2-beta`** | Perbaikan Bug UI/Main Quest & Review `P0`/`P1` | Review antrean kritis `v0.7.1-beta`, perbaikan glossary, dan `30.624` edit / `325` file | **Selesai & Rilis** |
-| **`v0.8.x-beta`** | **Side Quests (`sq*`) & Minor Quests (`mq*`) Base** | `base__quest_side.jsonl` (`13.443` entri) + `base__quest_minor.jsonl` (`9.190` entri) | Terjadwal |
-| **`v0.9.x-beta`** | **Items, Gameplay Systems, Open World, Voicesets, & Media Base** | `items_equipment`, `gameplay_systems`, `open_world_*`, `dialogue_voiceset`, `media_broadcast`, `story_quest_lore` | Terjadwal |
-| **`v1.0.0`** | **Full Release Base Game** | Seluruh kategori Base Game tuntas, `0` antrean `P0`/`P1` kritis, uji *in-game* lintas area | Target Base |
-| **`v2.0.0-beta.x`** | **Ekspansi Phantom Liberty (`ep1`)** | `ep1__onscreen_active`, `ep1__quest_main` (`q301`–`q307`), `ep1__quest_minor` (`mq300`–`mq306`), `ep1__quest_ep1_overlay`, Dogtown Open World | Terjadwal |
+| **`v0.8.x-beta`** | **Side Quests (`sq*`) & Minor Quests (`mq*`) Base** | `base__quest_side.jsonl` (`13.443` entri) + `base__quest_minor.jsonl` (`9.190` entri) | Tercakup dalam `v1.0.0-beta` |
+| **`v0.9.x-beta`** | **Items, Gameplay Systems, Open World, Voicesets, & Media Base** | `items_equipment`, `gameplay_systems`, `open_world_*`, `dialogue_voiceset`, `media_broadcast`, `story_quest_lore` | Tercakup dalam `v1.0.0-beta` |
+| **`v1.0.0-beta`** | **Full Content Beta (Base + Phantom Liberty)** | Seluruh kategori teks aktif Base + `ep1` diproses (`155.009` edit / `3.733` file; `0` pending review) | **Selesai & Rilis (2026-12-30)** |
+| **`v1.0.0`** | **Full Release Base Game** | Seluruh kategori Base Game tuntas, `0` antrean `P0`/`P1` kritis, uji *in-game* lintas area | Target Stabil (setelah uji *in-game*) |
+| **`v2.0.0-beta.x`** | **Ekspansi Phantom Liberty (`ep1`)** | `ep1__onscreen_active`, `ep1__quest_main` (`q301`–`q307`), `ep1__quest_minor` (`mq300`–`mq306`), `ep1__quest_ep1_overlay`, Dogtown Open World | Tercakup dalam `v1.0.0-beta` |
 | **`v2.0.0`** | **Complete Edition (Base + Phantom Liberty)** | Seluruh Base Game + `ep1` tuntas dan terverifikasi *in-game* | Target Akhir |
 
 ---
@@ -41,7 +43,19 @@ Dokumen ini memetakan rencana rilis mod lokalisasi Bahasa Indonesia secara berta
 
 ---
 
-### 2. Seri `v0.8.x-beta` — Side Quests & Minor Quests (Base Game)
+### 2. `v1.0.0-beta` — Full Content Beta (Base + Phantom Liberty) — 2026-12-30
+
+- **Fokus:** Rilis beta konten penuh setelah terjemahan otomatis full game (2026-12-19), review P1/P2/P3 tuntas (`0` pending), dan perbaikan blocker glossary DNT.
+- **Build:** `asm_e321e6cd` (split Base + Phantom Liberty, `--allow-prior-glossary`), `155.009` edit di `3.733` file (`3.055` Base + `678` EP1), `0` konflik, `742` peringatan non-fatal `HUMAN_OVERRIDE_GLOSSARY_DRIFT`, round-trip `3.733/3.733` file dan `155.009/155.009` edit.
+- **Cakupan:** seluruh kategori teks aktif Base Game + `ep1` (UI/onscreen, Main/Side/Minor Quest, Quest Overlay, Open World, Items/Equipment, Gameplay Systems, Story/Lore/Codex/Shards, Media/Broadcast, Voicesets, Unknown). `183.899/183.899` slot non-kosong selesai: `155.009` edit terjemahan, `3.312` *keep-English* manusia, `5.827` DNT *no-op*, `19.751` patch sama dengan source.
+- **Verifikasi:** teknis (Tier-1 Hard Gate, glossary/DNT, round-trip, checksum). **Belum diuji *in-game*.**
+- **Rilis:** [v1.0.0-beta](https://github.com/muhammad-zidane/Cyberpunk-ID-Localization/releases/tag/v1.0.0-beta) (`CyberpunkID_Base.archive`, `CyberpunkID_EP1.archive`, `SHA256SUMS.txt`).
+  - `CyberpunkID_Base.archive` — 6.348.800 byte — SHA-256 `607F80DEF300AE8C2724A1383B907C9ACD7A8B410A31302C2AFC6D9143F5514F`
+  - `CyberpunkID_EP1.archive` — 1.826.816 byte — SHA-256 `6A974C2B95C30B4EFD74AAC794E2957326626D9125ED1A1E337F864BAF234451`
+
+---
+
+### 3. Seri `v0.8.x-beta` — Side Quests & Minor Quests (Base Game) *(Tercakup dalam `v1.0.0-beta`)*
 
 Target shard utama: `base__quest_side.jsonl` (`13.443` entri di `17` kluster `sq*`) dan `base__quest_minor.jsonl` (`9.190` entri `mq*`), beserta teks *OnScreen Journal/Objectives* terkait di `base__onscreen_active.jsonl`.
 
@@ -60,7 +74,7 @@ Target shard utama: `base__quest_side.jsonl` (`13.443` entri di `17` kluster `sq
 
 ---
 
-### 3. Seri `v0.9.x-beta` — Items, Gameplay Systems, Open World, Voicesets, & Media (Base Game)
+### 4. Seri `v0.9.x-beta` — Items, Gameplay Systems, Open World, Voicesets, & Media (Base Game) *(Tercakup dalam `v1.0.0-beta`)*
 
 Target: melengkapi seluruh antarmuka perlengkapan, kontrak *Fixer*, aktivitas jalanan, percakapan NPC, siaran radio/TV, dan arsip teks *Lore*.
 
@@ -79,7 +93,7 @@ Target: melengkapi seluruh antarmuka perlengkapan, kontrak *Fixer*, aktivitas ja
 
 ---
 
-### 4. `v1.0.0` — Full Release (Base Game)
+### 5. `v1.0.0` — Full Release (Base Game)
 
 - **Kriteria Kelulusan:**
   - Seluruh kategori Base Game (`v0.7` – `v0.9`) telah diproses dan masuk ke `CyberpunkID_Base.archive`.
@@ -90,7 +104,7 @@ Target: melengkapi seluruh antarmuka perlengkapan, kontrak *Fixer*, aktivitas ja
 
 ---
 
-### 5. Seri `v2.0.0-beta.x` & `v2.0.0` — Ekspansi Phantom Liberty (`ep1`) / Complete Edition
+### 6. Seri `v2.0.0-beta.x` & `v2.0.0` — Ekspansi Phantom Liberty (`ep1`) / Complete Edition *(konten tercakup dalam `v1.0.0-beta`)*
 
 Target shard `ep1__*` (`37.629` entri aktif di `715` file konten aktif EP1).
 
